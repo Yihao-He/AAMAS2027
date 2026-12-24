@@ -1,6 +1,6 @@
 # Finite Certificates for Obedience under Cached Recommendations
 
-Yihao He, Quanyi Li, Keyi Li · AAMAS 2027
+Yihao He, Keyi Li, Quanyi Li · AAMAS 2027
 
 [Paper](paper/main.pdf) · [LaTeX](paper/main.tex) · [Supplementary proofs](proofs/supplement.pdf)
 
