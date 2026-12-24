@@ -1,0 +1,81 @@
+{
+  "started_utc": "2026-10-02T01:52:38.062730+00:00",
+  "ended_utc": "2026-10-02T01:52:57.764942+00:00",
+  "runtime_seconds": 19.70222544670105,
+  "workers": 8,
+  "games": 4800,
+  "rows": 28800,
+  "max_skew_identity_error": 1.7541523789077473e-14,
+  "max_unequal_identity_error": 2.3283064365386963e-10,
+  "summary": [
+    {
+      "p": 0.25,
+      "mode": "independent",
+      "instances": 4800,
+      "stable": 0,
+      "neutral": 0,
+      "unstable": 4800,
+      "max_radius": 1.021600000000003
+    },
+    {
+      "p": 0.25,
+      "mode": "common",
+      "instances": 4800,
+      "stable": 4800,
+      "neutral": 0,
+      "unstable": 0,
+      "max_radius": 0.9999999998291952
+    },
+    {
+      "p": 0.5,
+      "mode": "independent",
+      "instances": 4800,
+      "stable": 667,
+      "neutral": 0,
+      "unstable": 4133,
+      "max_radius": 1.0064000000000013
+    },
+    {
+      "p": 0.5,
+      "mode": "common",
+      "instances": 4800,
+      "stable": 4800,
+      "neutral": 0,
+      "unstable": 0,
+      "max_radius": 0.9999999996583896
+    },
+    {
+      "p": 0.75,
+      "mode": "independent",
+      "instances": 4800,
+      "stable": 4800,
+      "neutral": 0,
+      "unstable": 0,
+      "max_radius": 0.9999999997144183
+    },
+    {
+      "p": 0.75,
+      "mode": "common",
+      "instances": 4800,
+      "stable": 4800,
+      "neutral": 0,
+      "unstable": 0,
+      "max_radius": 0.999999999487584
+    }
+  ],
+  "mc_seeds": [
+    12200,
+    12201,
+    12202,
+    12203,
+    12204,
+    12205,
+    12206,
+    12207
+  ],
+  "mc_paths_per_seed_protocol": 200000,
+  "mc_protocols": 4,
+  "python": "3.12.3",
+  "numpy": "2.2.6",
+  "original_experiment_code_sha256": "3070073b93f20a9521ed25510cfbec503be61a2bcea924c16207c2742bf2885e"
+}

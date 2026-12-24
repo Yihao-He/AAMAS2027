@@ -1,0 +1,117 @@
+\input{preamble}
+\title{Supplement: Finite Certificates for Obedience under Cached Recommendations}
+\input{authors}
+\begin{abstract}We provide the full stationary and endpoint arguments for the finite obedience certificate, the witness construction with probability formulas, and the numerical protocol. The accompanying tables give the initial game configurations, numerical results and witness probabilities.\end{abstract}
+\keywords{Obedience, cached recommendations, reproducibility}
+\begin{document}
+\pagestyle{fancy}
+\fancyhead{}
+\maketitle
+\thispagestyle{empty}
+\section{Observation conventions and stationarity}
+Let the source draws and receipt vectors be independent over integer times, with both marginal receipt probabilities positive. A stationary cache exists because the last receipt before any fixed time occurs almost surely at a finite time. Each cache has its source marginal distribution. If no simultaneous receipts occur, the two last-receipt times differ almost surely, and the source draws at these times are independent. The stationary joint cache law is the product distribution.
+
+The player's own history includes the binary receipt observations and advice received on receipt rounds. It contains no opponent payoff, action, or acknowledgment. In the zero-common-delivery case, source draws observed by the player never coincide with the source draw in the opponent's cache. Conditioning on the full own receipt pattern may reveal which rounds could have updated the opponent, but all eligible source components have the same marginal law and are independent of the player's observed advice. Hence the full-history opponent belief is the marginal $\pi_i$.
+
+For positive $\alpha_i$, the maps $R_a$ and $N$ preserve $C_i=\conv\{c_i(b):b\in S_i\}$. A finite start at $\pi_i$ therefore stays in $C_i$. To obtain the stationary limit, compare two initial beliefs at a remote time and apply the same observed suffix. Each receipt multiplies their difference by $1-\alpha_i$, and each nonreceipt by $1-\beta_i$. Infinitely many receipts occur almost surely, so the difference vanishes. Consequently the stationary belief lies in $C_i$. This is a filter convergence argument within the declared observation model; it does not justify arbitrary informative initial signals.
+
+To compare the two observation conventions, fix a receipt vertex $R_a(c_i(b))$. For any pre-suffix belief $x\in C_i$, the word $b^na$ yields distance at most $2(1-\alpha_i)^{n+1}$ from this vertex. This bound is uniform in $x$, so a sufficiently long word makes the desired deviation profitable irrespective of the unobserved remote past. The word has positive cylinder probability $(q_i\mu_i(b))^nq_i\mu_i(a)$. For a marginal vertex, use a receipt $a$ followed by misses and the analogous bound $2(1-\beta_i)^n$. An infinite individual history can itself have probability zero; the finite witnesses with positive probability asserted here are finite cylinders.
+
+\section{Complete finite-hull proof}
+Fix player $i$ and omit its subscript. The identity $\pi=\sum_b\mu_i(b)c(b)$ puts the prior in $C=\conv\{c(b)\}$. Every finite decision history has a last receipt, say $a$, and $k\ge0$ later misses. Its belief is $N^kR_a(x)$ with $x\in C$. Iteration of the affine no-receipt map gives
+\[
+N^kR_a(x)=(1-\beta)^kR_a(x)+[1-(1-\beta)^k]\pi.
+\]
+If $q_i=1$, $k$ must be zero; if $\beta=0$, the coefficient of $\pi$ is zero. Otherwise this is a convex combination of $\pi$ and the set $R_a(C)$. Because an affine map commutes with finite convex combinations, $R_a(C)=\conv\{\alpha c(a)+(1-\alpha)c(b):b\in S_i\}$. This proves the upper inclusion of the main theorem.
+
+For the lower inclusion, $R_b^n(\pi)=c(b)+(1-\alpha)^n(\pi-c(b))$. At $\alpha>0$ it converges to $c(b)$; applying $R_a$ gives each claimed receipt vertex. Every recommendation in the word has positive source marginal and $q_i>0$, so each finite approximation occurs with positive probability. If $q_i<1$ and $\beta>0$, $N^nR_a(\pi)\to\pi$ and each corresponding word has positive probability. Thus all finite generating points belong to the reachable closure. The convex hull of a finite set is closed, completing equality of the closed convex hulls.
+
+For any payoff vector $\Delta$, continuity gives identical supremum on a set and its closure, and linearity gives identical supremum on a set and its convex hull. Maximizing over finitely many actions and vertices therefore equals the all-history supremum. If its value is strictly positive, continuity supplies a finite positive-gain witness. If its value is zero, no finite history is profitable; vertices with gain zero require no profitable finite approximant.
+
+\section{All boundary cases}
+\paragraph{Zero simultaneous receipt.} At $s=0$, $R_a$ is the identity and $N$ fixes $\pi$. Therefore every finite-start posterior is $\pi$, with the stationary interpretation established above. The positive-$s$ hull formula has additional limiting vertices as $s\downarrow0$; they cannot be reached by repetitions at $s=0$. This is an exchange-of-limits issue.
+\paragraph{Certain common update.} At $\alpha=1$, $R_a(x)=c(a)$. All receipt vertices coincide with $c(a)$. A no-receipt vertex is included only if misses are possible and update the opponent with positive probability.
+\paragraph{No opponent updates on own misses.} At $\beta=0$, $N$ is the identity. Arbitrarily long missed-message strings neither change the belief nor add a vertex.
+\paragraph{Certain opponent update on own misses.} At $\beta=1$, $N(x)=\pi$, so the marginal vertex is reached after one miss.
+\paragraph{Certain own receipt.} At $q_i=1$, $s=q_j$ by feasibility. There is no $N$ branch and no need to assign a value to the undefined $0/0$ expression for $\beta$.
+\paragraph{Zero recommendation probability.} Conditional distributions are defined only on $S_i$. A deviation still ranges over all of $A_i$. The experiments include a three-action game with recommendation mass $(1/2,1/2,0)$, so its third action is tested as a deviation in every supported cache state.
+\paragraph{Fr\'echet endpoints.} Both lower and upper feasible couplings are admitted. The proof needs no strict positivity of the four individual delivery outcomes, only positivity of each observation used by a witness. A repeat-receipt word uses probability $q_i\mu_i(b)$; a miss word is used only when $q_i<1$.
+\paragraph{Zero marginal delivery.} The theorem assumes $q_i>0$. If $q_i=0$, a finite-start player never receives its first recommendation. A stationary initial cache could carry an unspecified signal, so this case is not silently included.
+
+\section{Witness algorithm and exact expectations}
+For each player, enumerate supported cache actions $a$, all deviation actions $d$, and the explicit vertices. A maximizer yields $(a,d,v,g)$. If $g=0$, the certificate passes. If $g>0$, write $D=\max_y|\Delta(a,d)(y)|>0$.
+
+For a switch vertex indexed by $b$, choose an integer $n\ge1$ satisfying $2D(1-\alpha)^{n+1}<g/2$. Apply the word consisting of $n$ consecutive receipts of $b$, then one receipt of $a$. Its belief is
+\[
+\alpha c(a)+(1-\alpha)\left[c(b)+(1-\alpha)^n(\pi-c(b))\right].
+\]
+Its unconditional word probability from a fresh observation start is $(q_i\mu_i(b))^nq_i\mu_i(a)$. This probability formula remains valid for a stationary suffix. For a marginal vertex with $\beta>0$, choose $n$ with $2D(1-\beta)^n<g/2$ and use $a$ followed by $n$ misses. The belief is
+\[
+\pi+(1-\beta)^n(R_a(\pi)-\pi),
+\]
+and its probability is $q_i\mu_i(a)(1-q_i)^n$. A zero-$s$ profitable marginal deviation, if present in a nonmatching game, requires only receiving $a$.
+
+The witness algorithm uses the sufficient choice $(1-\alpha)^n\le g/(8D)$ or $(1-\beta)^n\le g/(8D)$, with an exact one-step reset branch when the contraction factor vanishes. It then evaluates the word rather than assuming positivity. Log probabilities are retained. The recorded single-event policy gain is the word probability multiplied by its finite-start conditional gain: it is the horizon-specific payoff improvement from a policy deviating only on that event. It is not a stationary average policy value.
+
+The finite tree independently saves a second expectation. At depth $h$, it sums the positive best-response gain against each valid belief, weighted by the probability of its entire observation word. Histories without a first receipt have no decision and contribute zero. This finite-horizon expectation differs from both the supremum over histories and the one-word policy value.
+
+\section{Matching communication and welfare proof}
+Uniform diagonal recommendations give $c(a)=e_a$. The marginal $\pi$ assigns mass $1/m$ to each action. At receipt vertex $\alpha e_a+(1-\alpha)e_b$, with $b\ne a$, deviating from $a$ to $b$ changes success probability by the difference $1-2\alpha$. A third action changes it by $-\alpha$; staying has gain zero. The $b=a$ vertex has no profitable deviation, and every action is indifferent at $\pi$. Maximizing gives $[1-2\alpha]_+$. At $s=0$, only $\pi$ occurs and gain is zero.
+
+The two inequalities $s/q_1\ge1/2$ and $s/q_2\ge1/2$ combine to $s\ge\max(q_1,q_2)/2$. Intersecting with the feasible coupling interval gives a nonempty positive safe interval exactly when $\max(q)\le2\min(q)$. Equalities are weak obedience, with zero gain permitted. When $s=0$ is feasible, it contributes a separate safe point. These statements concern this uniform matching family and are not a general formula for the cost of obedience in all games.
+
+At stationarity, let $\delta=\Pr(D_1=D_2=0)$. Same cache origin at age $k$ has probability $s\delta^k$, so the total same-origin probability is $s/(1-\delta)=s/(q_1+q_2-s)$. Uniform matching succeeds surely at a common origin and with probability $1/m$ otherwise. This proves the reward expression in the main paper. The denominator is positive because both marginal receipt rates are positive.
+
+For the exact example $q_1=q_2=2/5$, $s=1/10$, we have $\alpha_i=1/4$, conditional gain $1/2$, common-origin probability $1/7$, and reward $1/7+(6/7)/2=4/7$. At $s=0$ the gain is zero and reward is $1/2$. At $s=1/5$, $\alpha_i=1/2$ and the positive safe region begins.
+
+\section{Experimental specification}
+\subsection{Game matrices}
+The two-action games are
+\[
+U_1^{\rm BoS}=\begin{pmatrix}1&0\\0&1/2\end{pmatrix},\quad
+U_2^{\rm BoS}=\begin{pmatrix}1/2&0\\0&1\end{pmatrix},\quad\mu=I_2/2,
+\]
+\[
+U_1^{\rm Ch}=\begin{pmatrix}0&1\\1/5&3/10\end{pmatrix},\quad
+U_2^{\rm Ch}=\begin{pmatrix}0&1/5\\1&3/10\end{pmatrix},
+\]
+with $\mu_{12}=\mu_{21}=1/2$ for Chicken. The three-action coordination matrices are diagonal with diagonal entries $(1,3/5,3/10)$ for player one and $(3/10,3/5,1)$ for player two, with $\mu=I_3/3$. Matching2 uses $U_1=U_2=I_2$ and $\mu=I_2/2$. Unsupported3 uses $I_3$ payoffs and $\mu=\operatorname{diag}(1/2,1/2,0)$.
+
+The six LP instances use independent uniform $[0,1)$ payoff entries from NumPy's default random generator with seed $27092026$, three instances each for sizes two and three. For every recommendation and alternative action, standard CE linear inequalities constrain the flattened joint distribution. A seeded normal linear objective selects a feasible CE through SciPy's HiGHS interface, subject to nonnegativity and unit total mass. The exact floating matrices and resulting distributions are saved in \path{configs/design.json}; regenerating them requires the recorded NumPy/SciPy versions. These generated payoff arrays are numerical fixtures, not claims of exact rational CE certificates.
+
+\subsection{History enumeration}
+For each of the 25 fixed communication configurations and both players in each game, an array holds every belief at the current depth, its current cache, and its word probability. At each depth it expands every allowed observation: no receipt with probability $1-q_i$, and receipt of $a$ with probability $q_i\mu_i(a)$. It applies the analytic filter to every branch and computes all deviations for every branch that already has a cache. No pruning or merging is used. Two-action depth is ten; three-action depth is seven. The theoretical vertex implementation loops over candidate vertices separately from this array recurrence.
+
+In the initial suite, the comparison checks whether the largest enumerated positive gain exceeds the theoretical value by more than $10^{-10}$. There were no such violations in 550 player cases and 13,730,512 evaluated histories. This number counts histories across all depths, players, games, and communication configurations, including coincident beliefs. It is not a count of independent samples.
+
+Witness construction was run on 162 strictly positive cases. Every constructed word has positive gain; the largest word length is 32. The minimum witness gain is about $0.0272771$ and the minimum natural log probability is about $-45.1139$. These quantities can be reconstructed from \path{data/witnesses.csv}. The theorem establishes the corresponding exact inequalities.
+
+\subsection{Probability-weighted gains and full support}
+At horizon $T$, let $a(h)$ denote the action cached after history $h$. The quantity summarized in Table~2 of the paper is
+\[
+ \sum_{\substack{|h|=T\\ \text{at least one receipt}}}
+ \Pr(h)\max_{d\in A_i}\langle\Delta_i(a(h),d),b_i(h)\rangle .
+\]
+We take quartiles over cases with a profitable witness, separately for the 60 cases at $T=7$ and the 102 at $T=10$.
+
+For the 12 additional full-support sources, each of the 25 delivery settings contributes two player cases per source. The three audits detect the following numbers of the 504 violations.
+\begin{center}
+\begin{tabular}{lrr}\toprule
+Observations & Detected & Missed\\\midrule
+Action &448&56\\
+Action and age &497&7\\
+Full history &504&0\\\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Figures and data provenance}
+The finite-bound figure plots all rows of \path{finite_checks.csv}, with the formula on the horizontal axis and the finite-tree maximum on the vertical axis. It does not jitter or delete coincident records. The witness plot uses every row of \path{witnesses.csv}, plotting negative base-ten log probability against gain. The coupling figure evaluates the proved matching formulas for the predeclared pairs $(0.4,0.4)$ and $(0.3,0.8)$; the isolated zero point is marked separately, and no line bridges the discontinuity. The audit figure shows the symmetric independent-delivery grid, with age gains displayed where the action CE audit passes.
+
+All figures are vector PDFs and SVGs with PNG previews, use labeled axes and redundant line styles, and retain the underlying CSV/JSON or analytic formula in the reproduction package. The coupling panels evaluate analytic formulas; the other plots read the provided result tables.
+
+\section{Reproduction}
+The companion package provides the game matrices, source distributions, delivery configurations, finite-history results, and witness table. Its numerical checks use Python 3.13.5, NumPy 2.1.3, and SciPy 1.15.3. A support cutoff of $10^{-12}$ identifies nonzero floating-point recommendation masses in the LP-generated inputs; all mathematical statements use strictly positive support. The comparison tolerance is $10^{-10}$.
+
+The plotting entry point is \path{plot_figures.py}. It reads the three supplied tables from \path{data/} and evaluates the closed matching formulas. It writes editable vector figures in PDF and SVG, together with PNG previews. The data manifest records each transformation and figure input. Running the plotting script performs no game simulation.
+
+\end{document}

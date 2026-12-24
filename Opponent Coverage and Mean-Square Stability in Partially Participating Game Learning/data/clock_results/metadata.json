@@ -1,0 +1,20 @@
+{
+  "started_utc": "2026-10-02T01:48:18.801508+00:00",
+  "ended_utc": "2026-10-02T01:48:25.623180+00:00",
+  "runtime_seconds": 6.821685552597046,
+  "python": "3.12.3",
+  "numpy": "2.2.6",
+  "platform": "Linux-5.15.0-119-generic-x86_64-with-glibc2.35",
+  "rows": {
+    "iid": 2601,
+    "stage": 360,
+    "markov": 1323,
+    "multiplayer": 648,
+    "damping": 144
+  },
+  "max_formula_error": 4.440892098500626e-16,
+  "mc_paths_per_mode": 120000,
+  "mc_seed": 2047,
+  "multiplayer_seed": 4401,
+  "original_experiment_code_sha256": "4774c7ef066030ba76b2bb80cc5f650ae776473884d235b7d17bc3b4f2917545"
+}

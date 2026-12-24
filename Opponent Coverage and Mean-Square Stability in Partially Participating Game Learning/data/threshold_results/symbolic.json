@@ -1,0 +1,6 @@
+{
+  "trace_residual": "0",
+  "determinant_residual": "0",
+  "trace": "g**2*p - 3*g**2*q - 3*p + q",
+  "determinant": "-(g - 1)*(g + 1)*(g**2*p*q - 2*g**2*q**2 + 2*p**2 - p*q)"
+}

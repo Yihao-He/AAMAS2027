@@ -1,0 +1,14 @@
+{
+  "started_utc": "2026-10-02T02:41:55.748873+00:00",
+  "ended_utc": "2026-10-02T02:41:56.088987+00:00",
+  "runtime_seconds": 0.34013489999961166,
+  "execution": "CPU; one process",
+  "workers": 1,
+  "boundary_configurations": 458,
+  "stable_rows": 179,
+  "failed_assertions": 0,
+  "numpy": "2.1.3",
+  "sympy": "1.13.3",
+  "python": "3.13.5",
+  "original_experiment_code_sha256": "3fe8b5145f56cbf42e7b69fc58cc27cd6ad6c481a0683f9f7d463bdcaa3b5999"
+}

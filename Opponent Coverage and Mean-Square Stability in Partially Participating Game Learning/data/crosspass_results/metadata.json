@@ -1,0 +1,16 @@
+{
+  "started_utc": "2026-10-02T02:01:04.921775+00:00",
+  "ended_utc": "2026-10-02T02:01:28.492060+00:00",
+  "runtime_seconds": 23.570289134979248,
+  "workers": 8,
+  "joint_law_draws": 10000,
+  "law_support_size": 16,
+  "projected_tasks": 64,
+  "projected_paths": 128000,
+  "projected_game_classes": 2,
+  "max_absolute_error": 1.1641532182693481e-10,
+  "max_relative_error": 9.893806270733182e-16,
+  "numpy": "2.2.6",
+  "python": "3.12.3",
+  "original_experiment_code_sha256": "1224e5568a374da6e078b2e3959af39743d8beb026dde63dcc2ca96f6575e5d8"
+}

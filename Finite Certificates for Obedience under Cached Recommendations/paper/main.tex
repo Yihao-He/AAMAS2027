@@ -1,0 +1,356 @@
+\input{preamble}
+\title{Finite Certificates for Obedience under Cached Recommendations}
+\input{authors}
+\begin{abstract}
+Agents that retain old recommendations also retain information about how those recommendations arrived. An audit for correlated equilibrium of their current action distribution can therefore miss profitable deviations based on message history. We study a fixed finite game with independent, identically distributed joint recommendations and a jointly distributed receipt process. Players observe only their own receipts and received recommendations. For this protocol, we characterize the closed convex hull of opponent-cache beliefs conditional on each current recommendation using finitely many explicit vertices. Linear deviation checks at these vertices are necessary and sufficient for obedience over all finite histories, and every strict violation admits a finite positive-probability witness. The result handles zero common delivery separately from its positive limit. In uniform matching coordination, positive common delivery is obedient exactly when each player's conditional common-delivery probability is at least one half. Zero common delivery is also weakly obedient, but yields lower coordination reward. Exhaustive short-history checks and constructive witnesses validate the characterization across small games, including unsupported recommendations and delivery boundaries. The certificate connects observable message patterns to exact incentive and coordination boundaries.
+\end{abstract}
+\keywords{Correlated equilibrium, communication, obedience, belief filtering, information}
+\begin{document}
+\pagestyle{fancy}
+\fancyhead{}
+\maketitle
+\thispagestyle{empty}
+\section{Introduction}
+A dispatcher assigns two robots to loading bays before a scheduled pickup. In each time slot it independently draws a fresh joint assignment and sends each robot its part on a private ROS~2 topic with best-effort delivery. Each robot keeps its last assignment if an update is lost. At departure it knows which updates it received and what they said. It learns the other robot's choice and its own waiting time only at pickup.
+
+Should a robot follow its latest assignment? We call this \emph{obedience} if the cached action maximizes its expected payoff given its entire message history, assuming the other robot follows its cache. The robot can choose any action. A correlated equilibrium (CE) check~\cite{aumann1974,aumann1987} on the joint distribution of cached actions tests whether a switch pays given the current assignment alone. Earlier messages can make a switch profitable even when that check passes.
+
+The difficulty is an information-set mismatch. Conditioning on a current recommendation averages over the histories that generated it. Conditioning on its age reveals more, and retaining previous recommendations reveals still more. A Bayesian filter of fixed dimension tracks the opponent's cache, but finite filter dimension alone does not make an all-history obedience test finite. There may be infinitely many reachable beliefs, and a finite simulation can miss a profitable rare history.
+
+Our central observation is that the filter has unusually simple geometry. All posterior vectors remain in the convex hull of the mediator's conditional recommendation distributions. Fixing the current recommendation imposes a final receipt update, followed by a sequence of missed messages. This yields an explicit finite hull that is exact for every linear deviation payoff. Conversely, long repetitions of one recommendation followed by a switch approximate the receipt vertices, and a long missed-message suffix approximates the marginal vertex. These constructions convert a strict violation into a finite event of positive probability.
+
+The resulting certificate also clarifies communication design. In uniform matching coordination, weak but positive common delivery can make old recommendations informative enough to conflict with current advice. Sufficient common delivery restores obedience. At exactly zero common delivery, that informational channel disappears: all own histories leave the opponent-cache belief at its marginal prior. Zero coupling can therefore be obedient even when arbitrarily small positive coupling is not. Its coordination reward remains lower than that of a feasible positive obedient coupling.
+
+Our analysis has three parts. First, we relate the action and age audits to the full own-message information set using the exact cache filter. Second, we prove a finite necessary-and-sufficient certificate for all-history obedience, including constructive finite witnesses and delivery degeneracies. Third, we derive the positive common-delivery feasibility region and its distinct zero-coupling boundary in matching coordination. The one-half threshold for independent delivery is a special case. The finite certificate and coupling boundary extend it.
+
+\section{Model and audit levels}\label{sec:model}
+There are two players $i,j$ with finite action sets $A_i,A_j$ and payoffs $u_i:A_i\times A_j\to\mathbb R$. In each round $t$, a mediator draws $(X_{1t},X_{2t})$ independently from a fixed distribution $\mu$. The components within a draw can be correlated. Write $\mu_i$ for player $i$'s marginal and $S_i=\supp\mu_i$. Unless stated otherwise, $\mu$ is a CE of the stage game. The posterior hull and its finite test apply to any $\mu$.
+
+A receipt vector $(D_{1t},D_{2t})\in\{0,1\}^2$ is drawn independently over time and independently of all recommendations, with
+\begin{equation}\label{eq:delivery}
+\Pr(D_i=1)=q_i,\quad \Pr(D_1=D_2=1)=s.
+\end{equation}
+Throughout, $0<q_i\le1$. Feasibility requires
+\begin{equation}\label{eq:frechet}
+\max(0,q_1+q_2-1)\le s\le\min(q_1,q_2).
+\end{equation}
+The cache $Y_{it}$ takes value $X_{it}$ if $D_{it}=1$ and retains $Y_{i,t-1}$ otherwise. Player $i$ observes only its sequence $H_{it}$ of received recommendations and misses before choosing any action against the opponent's cache. In the loading-bay example, $H_{it}$ is the robot's private delivery log at departure.
+
+There are two admissible observation conventions. In a finite-start experiment, the opponent's initial cache has distribution $\mu_j$, independent of the observed future process; the player begins making decisions only after its first receipt. Alternatively, the receipt and recommendation process is stationary, and the player retains its own message history. Both conventions lead to the same supremum over histories. The restriction $q_i>0$ guarantees eventual receipt; a permanently disconnected player would require a separately specified initial-cache model.
+
+For $a\in S_i$, define
+\begin{equation}
+ c_i(a)=\mu_j(\cdot\mid X_i=a),\qquad \pi_i=\mu_j,
+\end{equation}
+and, for \emph{every} legal deviation $d\in A_i$, let
+\begin{equation}
+ \Delta_i(a,d)(y)=u_i(d,y)-u_i(a,y).
+\end{equation}
+The conditional gain at opponent-cache belief $b$ is $\langle\Delta_i(a,d),b\rangle$. Actions outside $S_i$ remain legal deviations. Write $[x]_+=\max(0,x)$. Including $d=a$ makes every worst-case gain nonnegative.
+
+\subsection{What obedience tests}
+Let $\nu$ be the joint law of $(Y_{it},Y_{jt})$ when both players follow their caches. The action audit tests the CE inequalities~\cite{hart1989} for this law. For each $a\in S_i$ it requires
+\begin{equation}\label{eq:ceaudit}
+ \sum_{y\in A_j}\nu(a,y)\Delta_i(a,d)(y)\le0
+ \qquad(d\in A_i).
+\end{equation}
+For a positive-probability history $h$ ending with cache $a$, let $b_i(h)$ be the distribution of $Y_{jt}$ given $H_{it}=h$. Obedience requires, for both players and every such $h$,
+\begin{equation}\label{eq:historyaudit}
+ \langle\Delta_i(a,d),b_i(h)\rangle\le0
+ \qquad(d\in A_i).
+\end{equation}
+
+\paragraph{Three messages before a handoff.}
+Two agents earn one if they choose the same channel and zero otherwise. The mediator recommends $A$ to both or $B$ to both with equal probability. Let $q_1=q_2=2/5$ and $s=1/10$. Given a receipt by player one, player two receives the same update with probability $s/q_1=1/4$. From a uniform prior, a fresh $A$ alone makes $A$ optimal with success probability $5/8$.
+
+Now suppose player one receives $B,B,A$ in the first three slots. The first two receipts raise the probability that player two holds $B$ from $1/2$ to $5/8$ and then to $23/32$. After the final $A$ that probability is still $(3/4)(23/32)=69/128$. Following $A$ earns $59/128$, so switching to $B$ gains $5/64$. The word occurs with probability $(1/5)^3=1/125$. Switching on this word alone gains $1/1600$ ex ante.
+
+Dividing~\eqref{eq:ceaudit} by $\nu_i(a)>0$ averages~\eqref{eq:historyaudit} over all histories ending in $a$. The action audit passes in this game, even though the three-message history violates obedience. Cache age $K_i$, the number of slots since the last receipt, gives an intermediate test. A player can ignore extra information, so optimal expected deviation gain weakly increases as observations expand from $a$ to $(a,K_i)$ to $h$.
+
+\subsection{Action and age audits}
+In stationarity put $\delta=1-q_1-q_2+s$. Independence over time gives
+\begin{equation}
+ \Pr(K_i=k)=q_i(1-q_i)^k,\quad
+ \Pr(K_1=K_2=k)=s\delta^k.
+\end{equation}
+For $q_i<1$, the probability that the caches originate in the same round conditional on $K_i=k$ is
+\begin{equation}\label{eq:age}
+ w_i(k)=\frac{s}{q_i}\left(\frac{\delta}{1-q_i}\right)^k.
+\end{equation}
+At $q_i=1$, only age zero occurs and $w_i(0)=s$. Same-origin caches share one mediator draw; different-origin caches come from independent draws. The stationary joint action law is thus
+\begin{equation}\label{eq:action}
+ \nu=\bar w\mu+(1-\bar w)\mu_1\otimes\mu_2,\qquad
+ \bar w=\frac{s}{q_1+q_2-s}.
+\end{equation}
+An action audit checks the full CE inequalities for $\nu$. It is stronger than checking only action marginals, but still averages over message histories.
+
+Writing $C=\langle\Delta,c_i(a)\rangle$ and $P=\langle\Delta,\pi_i\rangle$, the age-conditioned gain is $w_i(k)C+(1-w_i(k))P$. Under source CE, $C\le0$. If $P>0$, this deviation is profitable exactly when $w_i(k)<P/(P-C)$; equality means indifference. Under independent delivery with both marginal rates strictly below one, $s=q_iq_j$ and $w_i(k)=q_j(1-q_j)^k\to0$. Consequently all positive-probability age types obey precisely when every supported recommendation is a best response against $\pi_i$. For both players this says that $\mu_1\otimes\mu_2$ is Nash. The limiting argument uses positive probability of every finite age, rather than treating an infinite age as an event.
+
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{figures/audit.pdf}
+\caption{Action-distribution CE can coexist with an age-based incentive to deviate. Each panel shows the analytically computed ex ante age-deviation gain under independent delivery, restricted to rates where the full action CE audit passes. The dotted line marks gain $0.01$; omitted portions fail the action audit. Axes are shared across games.}\label{fig:audit}
+\Description{Three curves show the expected gain from observing age where the action audit passes. Gains approach zero as delivery becomes certain.}
+\end{figure*}
+
+In Battle of the Sexes the payoffs are $(1,1/2)$ at $(A,A)$, $(1/2,1)$ at $(B,B)$, and $(0,0)$ at either mismatch. The mediator chooses the two diagonal profiles uniformly. At $q_1=q_2=0.8$ with independent delivery, the action audit passes for Battle of the Sexes, Chicken, and a three-action coordination game used below, while their single-player ex ante age gains are respectively $0.015$, $0.019$, and approximately $0.0131852$. Figure~\ref{fig:audit} shows how these gains vary with delivery rates.
+
+\subsection{A profitable stale recommendation}
+In Battle of the Sexes, independent delivery at $q_1=q_2=4/5$ gives $\bar w=2/3$ in~\eqref{eq:action}. Given $B$, player one assigns probability $5/6$ to player two playing $B$. Obedience yields $5/12$, whereas switching yields $1/6$, so the action audit accepts this recommendation.
+
+At age one, the comparison reverses. Equation~\eqref{eq:age} gives $w_i(1)=4/25$, so the opponent's probability of the weaker action is $29/50$. Obedience now yields $29/100$, while switching yields $21/50$. The conditional improvement is $13/100$. The probability of this recommendation and age is
+\[
+ \tfrac12\cdot\tfrac45\cdot\tfrac15=\tfrac{2}{25}.
+\]
+A policy deviating only on this event already gains $13/1250$ ex ante. Optimizing over all ages gives the $0.015$ value reported above. The strict improvement comes from the informational content of a missed update, not from an error in the action-distribution CE calculation.
+
+\section{A finite certificate for full history}\label{sec:certificate}
+Set
+\begin{equation}\label{eq:ab}
+ \alpha_i=\frac{s}{q_i},\qquad
+ \beta_i=\frac{q_j-s}{1-q_i}\quad(q_i<1).
+\end{equation}
+These are conditional probabilities that the opponent receives the current draw given receipt and nonreceipt, respectively. Fr\'echet feasibility makes them elements of $[0,1]$. When $q_i=1$, a nonreceipt is impossible and $\beta_i$ is omitted.
+
+\begin{lemma}[Cache filter]\label{lem:filter}
+If the prior opponent-cache belief is $b$, observing receipt of $a$ updates it to $R_a(b)=(1-\alpha_i)b+\alpha_i c_i(a)$. Observing no receipt updates it to $N(b)=(1-\beta_i)b+\beta_i\pi_i$.
+\end{lemma}
+\begin{proof}
+Conditional on own receipt, the opponent receives with probability $s/q_i$. In that event its new cache follows $c_i(a)$; otherwise its previous cache is retained. The current draw and receipt vector are independent of the past. Conditional on own nonreceipt, the opponent receives with probability $(q_j-s)/(1-q_i)$, and its new recommendation has marginal $\pi_i$. The two mixtures follow.
+\end{proof}
+
+The filter is a sufficient statistic, but the next theorem eliminates even the need to explore its infinite history tree. Let $\mathcal B_i(a)$ denote the set of beliefs reachable at a finite-start decision with current cache $a$. The closed convex hull, rather than the raw reachable set, is the relevant object for linear deviation payoffs.
+
+\begin{theorem}[Finite history certificate]\label{thm:finite}
+Assume $\alpha_i>0$. Define
+\begin{align}\label{eq:vertices}
+ \mathcal V_i(a)={}&\{\alpha_i c_i(a)+(1-\alpha_i)c_i(b):b\in S_i\}\nonumber\\
+ &{}\cup\begin{cases}\{\pi_i\},&q_i<1,\ \beta_i>0,\\
+ \varnothing,&\text{otherwise}.
+ \end{cases}
+\end{align}
+Then $\overline{\conv}\mathcal B_i(a)=\conv\mathcal V_i(a)$. In particular, the supremum conditional deviation gain is
+\begin{equation}\label{eq:G}
+ G_i^{\rm hist}=\max_{\substack{a\in S_i,\ d\in A_i\\v\in\mathcal V_i(a)}}
+ [\langle\Delta_i(a,d),v\rangle]_+.
+\end{equation}
+The same supremum applies to stationary own-message histories. Every strict positive value has a finite positive-probability witnessing message word. Thus all-history obedience is equivalent to all the finite linear inequalities in~\eqref{eq:G} being nonpositive.
+\end{theorem}
+\begin{proof}
+Let $C_i=\conv\{c_i(b):b\in S_i\}$. Since $\pi_i=\sum_b\mu_i(b)c_i(b)$, the initial belief belongs to $C_i$. Both filter maps preserve $C_i$. Consider a history whose most recent receipt is $a$, followed by $k$ nonreceipts. The belief immediately before that receipt is some $x\in C_i$, and the final belief is
+\begin{equation}\label{eq:last}
+ (1-\beta_i)^k R_a(x)+[1-(1-\beta_i)^k]\pi_i.
+\end{equation}
+If nonreceipts cannot occur, $k=0$. If $\beta_i=0$, they make no change. Otherwise~\eqref{eq:last} is a convex combination of the receipt hull and $\pi_i$, proving containment.
+
+For the reverse containment, receive the same recommendation $b$ for $n$ consecutive rounds, then receive $a$. The belief is
+\begin{equation}\label{eq:switch}
+ R_a\big(c_i(b)+(1-\alpha_i)^n[\pi_i-c_i(b)]\big),
+\end{equation}
+which converges to $R_a(c_i(b))$. Each word has positive probability
+\[ (q_i\mu_i(b))^nq_i\mu_i(a)>0. \]
+ If $\beta_i>0$ and $q_i<1$, a receipt of $a$ followed by $n$ nonreceipts has probability $q_i\mu_i(a)(1-q_i)^n>0$ and belief tending to $\pi_i$. Thus every listed vertex is in the reachable closure, which proves hull equality. A linear functional achieves its maximum on a finite generating set. Continuity turns every strict positive vertex gain into a positive finite-word gain.
+
+In stationarity, infinitely many own receipts occur almost surely. The dependence on a remote initial belief contracts by at most $(1-\alpha_i)$ per receipt. The stationary posterior is therefore a limit of beliefs in the closed set $C_i$. The containment argument still applies. The same finite suffixes approach their respective vertices uniformly over all preceding beliefs in $C_i$, so the supremum and strict finite witnesses agree with the finite-start convention.
+\end{proof}
+
+The hull describes every linear incentive even when the reachable beliefs form a smaller, nonconvex set. A maximizing vertex may be approached only through longer and longer words. This is why the theorem uses a supremum and closed convex hull: equality at an unattained vertex still certifies weak obedience at every finite history.
+
+\subsection{Why finitely many beliefs suffice}
+The proof separates two reductions. The first ignores the current cache and puts every prior belief in $C_i$, the hull of the mediator's conditional distributions. This reduction follows from the refresh mechanism: every observation either retains the previous belief or mixes it toward one of those distributions. The second uses the identity of the last received recommendation. A history with cache $a$ must have passed through $R_a$, and its later observations can only be misses. Formula~\eqref{eq:last} therefore contains all relevant ways of reaching that cache state.
+
+The receipt vertices describe a long history favoring one earlier recommendation $b$, followed by the current recommendation $a$. The marginal vertex describes the loss of information after enough missed messages. These two history shapes have different roles. Repeated receipts build a posterior near an extreme conditional distribution; misses move an existing posterior toward the marginal. A profitable history can arise through either mechanism, and the finite test records which one witnesses the violation.
+
+The current recommendation is essential in this geometry. Testing all of $C_i$ against the payoff difference for $a$ would usually be too strong: the last receipt has already shifted the belief toward $c_i(a)$. The factor $\alpha_i$ measures the size of that shift. Retaining it gives the necessary as well as sufficient condition. Conversely, checking only $c_i(a)$ would ignore the fraction $1-\alpha_i$ of the old cache belief that survives the latest receipt.
+
+The hull need not have full dimension. Two recommendations can induce identical conditional distributions, and several listed points can coincide or lie inside the hull of others. These redundancies are harmless for linear checking. The formula can be evaluated on its explicit generating points without computing a minimal vertex representation or solving a reachability problem for the underlying infinite set.
+
+\subsection{Witness size and probability}
+A certificate can report more than a Boolean answer. Suppose a receipt vertex has gain $g>0$ for deviation vector $\Delta$, and let $D=\|\Delta\|_\infty$. The $\ell_1$ distance of~\eqref{eq:switch} from that vertex is at most $2(1-\alpha_i)^{n+1}$. Its gain differs from $g$ by at most $2D(1-\alpha_i)^{n+1}$. Choosing $n$ to make this less than $g/2$ gives a strictly profitable finite witness. For the marginal vertex, the corresponding error is at most $2D(1-\beta_i)^n$ after $n$ nonreceipts. At $\alpha_i=1$ or $\beta_i=1$, the relevant reset is exact in one step.
+
+These estimates explain why enumeration and simulation can miss an incentive. Weaker contraction and smaller violation margins require longer words. Meanwhile its probability decays multiplicatively. A word with large conditional gain can contribute little to ex ante gain. For a policy that deviates only on a specified finite-start word $h$, the contribution at that horizon is exactly $\Pr(h)g(h)$. This quantity is neither $G_i^{\rm hist}$ nor the expectation of the best deviation over all histories.
+
+\subsection{An audit procedure and its output}
+The finite formula gives a direct audit from a payoff table, a source distribution, and a feasible delivery triple. For each player, the procedure is:
+\begin{enumerate}
+\item Compute $S_i$, $\pi_i$, and the conditional distributions $c_i(a)$ for $a\in S_i$. Construct every payoff difference $\Delta_i(a,d)$ with $d\in A_i$.
+\item If $s=0$, evaluate each difference against $\pi_i$. Otherwise evaluate it at every receipt point in~\eqref{eq:vertices}, and at $\pi_i$ when the nonreceipt condition permits that point.
+\item Return the maximum positive gain and an attaining tuple $(a,d,v)$. A zero maximum certifies all-history obedience; a positive maximum selects a witness construction.
+\item Use the contraction estimate to choose a finite word. Evaluate its posterior, conditional gain, and observation probability, then report all three.
+\end{enumerate}
+For $k_i=|S_i|$, the first three steps use at most $k_i(k_i+1)$ candidate points and $k_i(k_i+1)|A_i|$ inner products in $\mathbb R^{|A_j|}$. Straightforward evaluation therefore takes
+\[
+ O\big(k_i(k_i+1)|A_i||A_j|\big)
+\]
+arithmetic operations once the input distributions are available. The bound includes all legal actions, even actions that never appear as recommendations.
+
+A convenient implementation precomputes
+\[
+ L_i(a,d,b)=\langle\Delta_i(a,d),c_i(b)\rangle.
+\]
+The gain at a receipt vertex is then $\alpha_i L_i(a,d,a)+(1-\alpha_i)L_i(a,d,b)$. These scalar values make the effect of the latest receipt transparent: it combines the obedience incentive under current advice with the incentive carried by an earlier conditional distribution. Under source CE, the first term is nonpositive, while the second can favor a switch.
+
+Witness generation has a different cost. When a strict violation is close to zero or a contraction factor is close to one, the word may be long. The certificate still returns the exact supremum through finitely many inner products. A short numerical search is therefore a useful check of the implementation, while the contraction construction is the appropriate way to recover histories near an extreme belief.
+
+\subsection{Degenerate delivery and support}
+If $s=0$, then $\alpha_i=0$ and receipt updates leave the prior unchanged. Nonreceipt updates fix $\pi_i$. Starting from the marginal prior, every belief is exactly $\pi_i$; the correct vertex set is therefore $\{\pi_i\}$. The positive-$\alpha_i$ formula cannot be evaluated by substituting its limit at zero, because the repetition argument loses contraction. With positive marginal receipt rates, the same absence of same-round cache correlation gives the stationary result.
+
+When $\beta_i=0$, missed messages retain the current belief; no marginal vertex is added. When $\alpha_i=1$, a receipt resets the opponent-cache belief to $c_i(a)$ regardless of the past. When $\beta_i=1$, a single nonreceipt resets it to $\pi_i$. At $q_i=1$, nonreceipt branches are absent even if a symbolic quotient for $\beta_i$ would be undefined. Each endpoint therefore has a direct operational interpretation.
+
+Recommendations with zero marginal probability never define a conditional distribution $c_i(a)$ and are removed from $S_i$. Their actions remain available as deviations. This asymmetry between recommended actions and deviation actions is necessary for CE inequalities and for the full-history certificate. The mathematical support is the set of strictly positive marginal probabilities. Numerical support decisions require the corresponding input accuracy.
+
+\section{Communication structure in matching games}\label{sec:matching}
+Consider $m\ge2$ actions, both players receiving payoff one if their actions match and zero otherwise. The mediator recommends a uniformly sampled common action, so $\mu(a,a)=1/m$, $c_i(a)=e_a$, and $\pi_i$ is uniform. Every age-conditioned posterior favors the current recommendation, but a full history can favor an earlier one.
+
+\begin{corollary}[Joint receipt boundary]\label{cor:matching}
+In matching,
+\begin{equation}\label{eq:matchgain}
+ G_i^{\rm hist}=\begin{cases}
+ 0,&s=0,\\
+ [1-2s/q_i]_+,&s>0.
+ \end{cases}
+\end{equation}
+At positive $s$, both players obey at all histories exactly when
+\begin{equation}\label{eq:safe}
+ s\ge\tfrac12\max(q_1,q_2)
+\end{equation}
+within the feasible interval~\eqref{eq:frechet}. A positive obedient coupling exists precisely when $\max(q_1,q_2)\le2\min(q_1,q_2)$.
+\end{corollary}
+\begin{proof}
+At $\alpha_i e_a+(1-\alpha_i)e_b$ with $b\ne a$, deviating to $b$ gains $1-2\alpha_i$. Deviating to a third action gains $-\alpha_i$; the vertex $b=a$ favors obedience. The uniform vertex gives zero gain. Theorem~\ref{thm:finite} gives~\eqref{eq:matchgain}; zero coupling uses its separate marginal-prior argument. The feasible interval contains a positive value at least $\max(q)/2$ exactly when its upper endpoint $\min(q)$ does. The Fr\'echet lower endpoint cannot exceed the upper endpoint for valid marginal rates.
+\end{proof}
+
+Independent delivery gives $\alpha_i=q_j$, recovering the one-half threshold. The extension is useful because delivery dependence can be changed while preserving both marginal receipt rates. For equal rates $q$, a common coupling $s\ge q/2$ can satisfy obedience even when independent delivery $s=q^2$ fails. With sufficiently unequal rates, the upper Fr\'echet endpoint itself is too small. Improving simultaneous delivery alone then cannot restore positive-coupling obedience.
+
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{figures/coupling.pdf}
+\caption{Matching coordination: conditional incentive and stationary reward are different quantities. The equal-rate example has an obedient point at $s=0$ and a positive obedient interval (shading); the upper open circle marks the excluded positive-branch limit. The unequal-rate example has no feasible positive obedient coupling. Both panels evaluate the closed formulas over the entire feasible coupling interval.}\label{fig:coupling}
+\Description{The equal-rate case has zero deviation gain at zero and above the positive threshold. Matching reward rises with common delivery in both cases.}
+\end{figure*}
+
+Zero coupling is feasible when $q_1+q_2\le1$. It creates a distinct weakly obedient regime whose coordination reward can be compared directly with positive obedient couplings. Stationary caches originate in the same round with probability $\bar w$ from~\eqref{eq:action}; otherwise they are independent uniforms. The expected matching reward under obedience is
+\begin{equation}\label{eq:welfare}
+ W(s)=\frac1m+\left(1-\frac1m\right)\frac{s}{q_1+q_2-s}.
+\end{equation}
+Hence $W(0)=1/m$, whereas every feasible $s>0$ increases matching reward. The safe zero-coupling protocol sacrifices correlation rather than exploiting a hidden source of coordination.
+
+With $q_1=q_2=2/5$ and $m=2$, zero coupling has worst gain zero and reward $1/2$. At $s=1/10$, worst conditional gain is $1/2$ and reward is $4/7$. The positive obedient interval starts at $s=1/5$. For $s\downarrow0$ through positive values, the supremum gain approaches one, while every fixed finite history becomes less informative. The discontinuity is a change in the supremum over all lengths, not a discontinuity of a fixed finite-word filter.
+
+\subsection{Repeated receipts before a switch}
+In the two-channel handoff of Section~2.1, raising $s$ from $1/10$ to $1/5$ restores obedience after every history at the same individual receipt rates. To see how the number of receipts matters, let $\alpha=s/q_i>0$. Starting from the uniform prior, $n$ receipts of $B$ followed by $A$ give a conditional gain of
+\begin{equation}\label{eq:matchingword}
+ 1-2\alpha-(1-\alpha)^{n+1}
+\end{equation}
+from switching to $B$. When $0<\alpha<1/2$, sufficiently many repetitions make this positive, and its limit is the finite-vertex value $1-2\alpha$. At $\alpha=1/2$, every finite word in this family has strictly negative gain while its limiting vertex has gain zero. At this threshold, indifference is attained only in the limit of the sequence.
+
+In this game, the action audit and every age-only audit pass: each such posterior is a mixture of the current action's point mass and the uniform distribution. The three-message calculation exhibits information carried by earlier advice that age alone discards. Full-history obedience is consequently a substantive strengthening even when the action and age tests agree.
+
+\subsection{Selecting a feasible coupling}
+The delivery marginals describe how frequently each agent hears from the mediator. Common delivery measures how often both caches use the same new draw. Keeping the marginals fixed while increasing $s$ shifts probability from one-sided receipt events toward joint receipt and joint loss. For matching games, this change puts more weight on current advice and makes a common cache origin more likely.
+
+For equal rates $q=2/5$, the four couplings in Table~\ref{tab:couplings} show the full comparison. The zero-coupling protocol is obedient because own advice carries no information about the opponent's cache, but its reward is the independent matching level. The weakly coupled protocol increases reward while creating profitable histories. At the positive threshold, advice is obedient and the reward is higher still. Complete synchrony reaches reward one at the same marginal receipt rates.
+
+\begin{table}[t]
+\caption{Exact matching values at $q_1=q_2=2/5$. Conditional gain and coordination reward answer different questions.}
+\label{tab:couplings}\centering
+\begin{tabular}{lccc}\toprule
+Delivery coupling & $s$ & $G_i^{\rm hist}$ & $W(s)$\\\midrule
+No common receipt & $0$ & $0$ & $1/2$\\
+Weak coupling & $1/10$ & $1/2$ & $4/7$\\
+Positive threshold & $1/5$ & $0$ & $2/3$\\
+Synchronous receipt & $2/5$ & $0$ & $1$\\\bottomrule
+\end{tabular}
+\end{table}
+
+Unequal marginals constrain this improvement. At $(q_1,q_2)=(0.3,0.8)$, feasibility gives $0.1\le s\le0.3$, whereas full-history obedience would require $s\ge0.4$. The player with faster delivery may repeatedly receive advice while the other cache remains unchanged. Even maximal joint receipt then gives that player's conditional common-update probability only $0.3/0.8$. Figure~\ref{fig:coupling} places the resulting persistent incentive beside the lower achievable coordination reward.
+
+\section{Decisive computational checks}\label{sec:experiments}
+Three implementations compare explicit vertices, complete short-history trees, and finite witnesses. The supplement gives the game matrices, delivery settings, and numerical procedures for the initial suite.
+
+\subsection{Games and protocol}
+We evaluate three coordination games: Battle of the Sexes with diagonal player payoffs $(1,1/2)$ and $(1/2,1)$ and uniform diagonal recommendations; Chicken with uniform off-diagonal recommendations and the payoff matrices specified in the supplement; and three-action coordination with diagonal payoffs $(1,0.6,0.3)$ and $(0.3,0.6,1)$ and uniform diagonal recommendations. The design also includes uniform two-action matching, a three-action matching case whose mediator never recommends its third action, and six random small games with recommendations obtained from a CE linear program. There are three two-action and three three-action LP instances, generated with seed $27092026$.
+
+Equal interior receipt rates are $0.2$, $0.4$, and $0.8$. We also use asymmetric pairs $(0.35,0.7)$ and $(0.3,0.8)$. The endpoint pairs are $(1,0.4)$, $(0.4,1)$, and $(1,1)$. For each pair, the fixed design includes the Fr\'echet endpoints, independent coupling, and feasible points at and $0.01$ to either side of $\max(q)/2$. Deduplication produces 25 communication configurations. Both players are tested in all 11 games, giving 550 cases.
+
+At every case, a complete message tree is enumerated to depth ten for two-action games and seven for three-action games. The root has marginal opponent belief and no own cache. Decisions begin on the first receipt. Nonreceipt and every positive-probability recommendation branch are propagated without trajectory pruning. Linear gains are evaluated against every legal deviation. In parallel, the finite formula evaluates the vertices directly. Floating-point comparison tolerance is $10^{-10}$; the minimal matching example is also checked with rational arithmetic.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{figures/finite_bound.pdf}
+\caption{Finite-history checks for the initial 550 player cases. The diagonal is the exact upper bound. Lower points show finite-depth shortfall; overlapping cases are retained.}\label{fig:finite}
+\Description{The short-history maximum lies on or below the all-history bound for both action counts.}
+\end{figure}
+
+\subsection{Results and positive witnesses}
+The trees contain 13,730,512 decision histories in total. No enumerated gain exceeds its finite-vertex supremum by the declared tolerance; the observed maximum positive violation is zero. Figure~\ref{fig:finite} retains cases with a strict gap between the finite-depth maximum and the infinite-history supremum. Agreement in the finite tree validates the implementation of the bound, while the proof supplies the universal quantifier.
+
+There are 162 cases with strictly positive certified supremum above $10^{-10}$. The maximizing vertex selects repeated receipts followed by a switch, a receipt followed by misses, or a marginal case at zero coupling. The analytic contraction estimate chooses the length before evaluating the resulting gain. All 162 constructed words have positive conditional gain. Their lengths are at most 32 symbols. The minimum observed gain is about $0.0272771$. Probabilities are also saved as logarithms to distinguish numerical underflow from impossibility.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{figures/witness.pdf}
+\caption{Conditional gain and event rarity for the 162 profitable witnesses in the initial suite.}\label{fig:witness}
+\Description{A scatterplot of gain against negative log probability groups witnesses by receipt pattern.}
+\end{figure}
+
+Figure~\ref{fig:witness} plots the gain on each witness against its rarity. To measure the value of using the whole log at horizon $T$, we weight each history's best-response gain by its probability and sum over histories of length $T$. Histories without a receipt contribute zero. Table~\ref{tab:weighted} gives quartiles across the 162 cases, grouped by action count. The medians are $2.74\%$ and $4.23\%$ of the unit payoff range.
+
+\begin{table}[t]\centering
+\caption{Probability-weighted best-response gains at horizon $T$ in cases with a profitable witness.}
+\label{tab:weighted}
+\begin{tabular}{@{}crrrrr@{}}\toprule
+Actions & $T$ & Cases & 25th pct. & Median & 75th pct.\\\midrule
+3 & 7 & 60 & 0.0104 & 0.0274 & 0.0495\\
+2 & 10 & 102 & 0.0196 & 0.0423 & 0.0700\\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{What the test cases distinguish}
+The positive cases fall into two distinct payoff regimes. In Battle of the Sexes, Chicken, and three-action coordination, the payoff asymmetry permits a marginal-belief deviation even after information about common origin has faded. In uniform matching, the marginal belief makes every action indifferent. Its violations therefore arise from a conflicting earlier recommendation rather than from drift toward a preferred marginal best response.
+
+The six LP instances in Table~\ref{tab:checks} each select a single profile and exercise off-support deviations. The other five games account for all 162 violations in the initial suite.
+
+\begin{table}[t]\centering
+\caption{Each case pairs one player and game with one delivery configuration.}
+\label{tab:checks}
+\begin{tabular}{lrr}\toprule
+Game family & Cases & Positive supremum\\\midrule
+Three asymmetric games &150&126\\
+Uniform two-action matching &50&18\\
+Matching with unused action &50&18\\
+Six LP-derived singleton sources &300&0\\\midrule
+Initial suite &550&162\\\midrule
+Twelve full-support sources &600&504\\\bottomrule
+\end{tabular}
+\end{table}
+
+The largest finite-tree shortfall occurs in the unused-action case for player two at $(q_1,q_2,s)=(0.35,0.7,0.05)$. The exact supremum is $6/7$, whereas the maximum through depth seven is approximately $0.261882$. Here $\alpha_2=1/14$, so successive receipts retain most of the previous belief. The short tree has not yet accumulated enough repeated advice to approach the extreme point. Its expected best-deviation gain at depth seven is about $0.006682$, a third quantity with a different interpretation.
+
+The 162 witnesses consist of 109 repeat-and-switch words, 41 words ending in missed messages, and 12 marginal deviations at zero common delivery. Both types of extreme belief matter beyond uniform matching. The least likely witness occurs in the three-action coordination game. Its conditional gain is about $0.830074$ and probability about $2.55\times10^{-20}$. Its contribution as a single-event policy is about $2.12\times10^{-20}$.
+
+\paragraph{Full-support sources.}
+We also tested 12 asymmetric three-action sources with positive mass on all nine action pairs and three distinct conditional beliefs per player. We sampled payoffs making each source a strict CE. Both players faced the same 25 delivery settings, giving 600 additional cases. The full-history test detected 504 violations, each with a profitable finite witness. The action audit detected 448 and missed 56. Adding age raised detection to 497, leaving seven that require earlier messages to detect. No gain through depth seven exceeded the bound by more than $10^{-10}$.
+
+\section{Relation to prior work}
+Correlated equilibrium conditions an agent's choice on the information conveyed by a recommendation~\cite{aumann1974,aumann1987}. Its linear incentive constraints also underlie elementary existence proofs~\cite{hart1989}. Our action audit uses this familiar condition; the additional task is to characterize the information conveyed by an asynchronous implementation.
+
+In communication equilibria, a mediator carries players' messages~\cite{myerson1986,forges1988}. Myerson's multistage model accounts for both reports and actions, including conditional incentives after histories. In extensive-form correlated equilibrium, recommendations arrive when their information sets are reached~\cite{stengel2008}. Farina et al.~\cite{farina2019} use these constraints to form a saddle-point problem. Celli et al.~\cite{celli2020} obtain learning dynamics from trigger regret. Our channel is fixed and exogenous: the agent observes receipts and advice, then tests a current-stage action against a cache follower. The relevant reduction is over the beliefs generated by this channel.
+
+Information can add incentive constraints even when an action distribution is unchanged. Bergemann and Morris~\cite{bergemann2016} characterize Bayes correlated equilibrium and compare information structures through individual sufficiency. Makris and Renou~\cite{makris2021} extend information design to multistage games, allowing additional signals and strategic behavior across stages. Here, the information structure comes from a specified cache process. We derive its posterior hull, rather than optimizing over information expansions.
+
+Koh and Sanguanmoo's memory revelation principle~\cite[Theorem~2]{koh2026} reproduces weak memory correlated equilibrium outcomes with obedient direct recommendations, allowing the memory structure to change. Our Theorem~\ref{thm:finite} fixes the original delivery process and characterizes the posterior hull for each cache $a$. For example, the words $b^n a$ approach $R_a(c_i(b))$. A strict gain there yields a finite witness under that same process. Correlated perfection~\cite{huang2025} instead concerns supporting perturbation sequences under mediator errors; fixed receipt probabilities impose a different family of conditional tests.
+
+Zhang, Farina, and Sandholm~\cite{zhang2024} relate untimed communication deviations to linear deviations in extensive-form games. Their deviator selects queries to a mediator. Our observations arrive exogenously, and affine refresh maps determine the resulting belief set. Bayesian filters recursively update beliefs~\cite{jurafsky}; in this protocol, scalar contraction gives explicit extreme beliefs and finite words approaching them. Those two properties jointly yield the finite certificate and its profitable witnesses.
+
+\section{Scope and implications}
+The certificate turns a countably infinite family of finite-history incentives into at most $|S_i|(|S_i|+1)|A_i|$ linear checks per player, each on a vector of dimension $|A_j|$. Duplicate or redundant vertices can reduce this count, but no convex-hull solver is required. It can therefore be used as a protocol audit alongside a conventional action CE audit. A failure yields a profitable deviation and a finite message pattern on which to use it.
+
+Extra feedback leaves the hull unchanged if it is conditionally independent of the opponent's cache given the local log. A receipt acknowledgment can refine the posterior. With the channel and opponent fixed, a player can still use any profitable policy by ignoring that signal. Certifying obedience requires checking the refined posteriors.
+
+With independent draws on a known time-varying schedule, the filter uses each slot's laws. Hidden channel states require a joint belief over the state and cache. For $n$ players with $m$ actions each, a direct filter tracks $m^{n-1}$ joint opponent-cache profiles, since different subsets may receive the same draw. In each extension the reachable beliefs must be characterized anew. Strategic reporting and decisions that affect later payoffs also introduce incentives beyond the current action.
+
+Within the stated model, the matching example separates three communication effects. No common delivery removes information and correlation. Small positive common delivery creates persistent information about an old recommendation, which can conflict with current advice. Larger common delivery makes the current recommendation sufficiently informative to restore obedience. The welfare formula measures the correlation lost at the first regime and gained at the third. This mechanism helps interpret why controlling only marginal delivery quality can miss both incentives and coordination outcomes.
+
+\section{Conclusion}
+Cached recommendations require an audit of the information available when they are used. For the iid receipt protocol considered here, that audit is finite: explicit posterior vertices certify every own-message history, and strict violations have finite witnesses of positive probability. The matching specialization gives a precise threshold for joint delivery and shows why zero common delivery must be treated separately. Action distributions, conditional incentives, and average coordination reward remain distinct quantities throughout the analysis.
+\clearpage
+\balance
+\bibliographystyle{ACM-Reference-Format}\bibliography{references}
+\end{document}

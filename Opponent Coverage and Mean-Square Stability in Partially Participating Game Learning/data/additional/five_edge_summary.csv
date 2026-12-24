@@ -1,0 +1,4 @@
+setting,starts,rounds,unprojected_radius,median_initial_gap,median_final_gap,projected_gap_increases,unprojected_norm_increases
+isolated_14,2048,3000,0.998345,0.101,0.000288,0,0
+grouped,2048,3000,1.002743,0.354,1.118,1992,2043
+common,2048,3000,0.997885,0.354,0.00242,0,0

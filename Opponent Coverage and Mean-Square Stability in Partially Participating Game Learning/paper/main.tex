@@ -1,0 +1,452 @@
+\documentclass[sigconf]{aamas}
+\usepackage{balance}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\makeatletter
+\gdef\@copyrightpermission{
+  \begin{minipage}{0.2\columnwidth}
+   \href{https://creativecommons.org/licenses/by/4.0/}{\includegraphics[width=0.90\textwidth]{by}}
+  \end{minipage}\hfill
+  \begin{minipage}{0.8\columnwidth}
+   \href{https://creativecommons.org/licenses/by/4.0/}{This work is licensed under a Creative Commons Attribution International 4.0 License.}
+  \end{minipage}
+  \vspace{5pt}
+}
+\makeatother
+\setcopyright{ifaamas}
+\acmConference[AAMAS 2027]{Proc.\@ of the 26th International Conference
+on Autonomous Agents and Multiagent Systems (AAMAS 2027)}{3--7 May 2027}{Hanoi, Vietnam}{M.~Baldoni, F.~Fang, W.~Yeoh, N.~Yorke-Smith (eds.)}
+\copyrightyear{2027}
+\acmYear{2027}
+\acmDOI{}
+%\acmPrice{}
+\acmISBN{}
+\acmSubmissionID{3094}
+\submissionType{Research Paper Track}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\spr}{\operatorname{spr}}
+\title{Opponent Coverage and Mean-Square Stability in Partially Participating Game Learning}
+\input{authors}
+\begin{abstract}
+Agents with identical expected gradient budgets can learn differently because prediction and correction encounter different opponents. We characterize this dependence for extragradient learning in linear zero-sum games. An exact two-player second-moment identity is governed by opponent coverage: the probability that an agent's correction is paired with its opponent's preceding prediction. Equal predictor and corrector rates admit a stable positive step exactly when coverage exceeds half the marginal participation rate. With positive coverage, unequal rates restore scalar stability, while a conditional energy bound yields a participation-dependent work separation under mask reuse. Across shared actions, however, this local stability certificate can fail to compose. For a four-player cycle with two availability groups and a mask reused across both passes, we derive sharp thresholds for equal and unequal rates shared by all players. Throughout an open parameter region, every isolated interaction contracts at a common step, yet no positive common predictor/corrector rate pair stabilizes the network. A separate witness combines a contracting expected iterate with a growing second moment. Exhaustive mask calculations, 4,800 generated skew matrices, and 22,816 four-player configurations validate the identities and locate the composition gap. Typical trajectories and projected games distinguish these energy results from pathwise and constrained learning behavior. Stability therefore depends on how joint participation couples to the game, even when marginal query budgets agree.
+\end{abstract}
+\keywords{multiagent learning, partial participation, extragradient, zero-sum games, mean-square stability}
+\begin{document}
+\pagestyle{fancy}
+\fancyhead{}
+\maketitle
+\thispagestyle{empty}
+
+\section{Introduction}
+Suppose players 1 and 2 run on one machine and players 3 and 4 on another. Each machine is available for both passes of an extragradient round or sits it out. In the first pass, the \emph{predictor}, active players take a tentative gradient step. In the second, the \emph{corrector}, they update from their original actions using gradients at the tentative profile. If only the first machine is available, player 1 responds to player 2's predicted action and player 3's unchanged action.
+
+Each machine is active with probability $p$. With independent clocks, the machines draw their availability separately and both run with probability $p^2$. A common clock uses one draw for both, giving joint availability $p$ at the same expected gradient cost.
+
+Does stability of each pair carry over to the network when a player uses one action against several opponents? We exhibit a four-player cycle in which every isolated edge contracts at the same positive step, yet no positive constant predictor and corrector rates shared by all players stabilize the network in mean square. This obstruction holds throughout an open parameter region.
+
+To identify the participation information that matters, we first analyze a scalar interaction. Its exact expected squared-error multiplier depends on \emph{opponent coverage}, the probability that an agent's corrector is paired with its opponent's preceding predictor. With all four stage marginals equal to $p$, coverage can vary while expected query cost remains $4p$. A single calculation separates mask reuse, independent stage resampling, common participation, and opposite-player stage coupling, and shows how unequal predictor and corrector rates change stability.
+
+In the four-player game, the squared lengths of two orthogonal components of the action profile sum to its squared distance from equilibrium. These \emph{modal energies} form a vector $e_t$. The recurrence $\E[e_{t+1}\mid z_t]=B e_t$ maps the current energies to their expected next values for every profile $z_t$. The Perron root of the nonnegative matrix $B$, its largest real eigenvalue, is below one exactly when expected squared error vanishes from every initial profile. For an interaction parameter $\gamma>1$, a common positive unequal-rate pair stabilizes the network precisely when the group co-activation ratio exceeds $1/\gamma$. Equal rates require higher joint participation.
+
+Under mask reuse, the scalar identity bounds the energy for predictable rates and separates the gradient costs of independent and common clocks. For invertible skew games in any dimension, independent coordinate participation at $0<p\leq 1/2$ yields mean-square growth with equal steps. We compare these predictions with covariance calculations, sample paths, and projected games.
+
+\section{Related Work}
+\paragraph{Block sampling.}
+Jelassi et al.~\cite{jelassi2020} allow separate player subsets for prediction and correction in Algorithm~1 and study cyclic schedules, including singleton prediction followed by correction of the other player. Their Corollary~2 controls the norm of the expected iterate. We characterize how the overlap of the two subsets across opponents determines the scalar second moment.
+
+Randomized block stochastic mirror-prox selects one block for two consecutive projection steps. Its guarantees use pseudomonotonicity and decreasing steps, with stronger conditions for quantitative rates~\cite{yousefian2018}. Block operator extrapolation combines gradients from the current and preceding profiles~\cite{kotsalis2022}. Component caching, dual averaging, and variance reduction yield block methods for generalized variational inequalities~\cite{diakonikolas2024}. Here both passes use fresh gradients at constant rates on a skew game.
+
+\paragraph{Stochastic extragradient stability.}
+At $\epsilon=0$ and $p=|I|/n$, Eq.~(3) of Chavdarova et al.~\cite{chavdarova2019} gives
+\[
+ 1+p\eta^2-p^2(2\eta^2-\eta^4)=r(\eta,\eta;p,p^2).
+\]
+This is the independent-clock case of~\eqref{eq:r}. Varying coverage at fixed $p$ gives the general scalar criterion. Same-sample extragradient connects sampled evaluations to implicit updates~\cite{mishchenko2020}. A general analysis allows arbitrary sampling and some nonmonotone realizations under conditions that depend on the sampling weights~\cite{gorbunov2022}. A singleton player operator $MK$ is generally nonmonotone. Its expectation $pK$ is monotone, but that does not ensure the assumptions of positive convergence results.
+
+Reuse and resampling of stochastic operators can fail even under asymmetric rates, and mean-square growth can coexist with different almost-sure behavior~\cite{yoon2026}. The availability model studied here makes the scalar coverage boundary explicit and exposes its failure to compose across shared actions. Shuffling and anchoring also exploit dependence among stochastic evaluations, establishing sampling order as an algorithmic design variable~\cite{chae2024}.
+
+\paragraph{Multiagent learning and alternative protocols.}
+Asynchronous optimistic learning admits delayed feedback in regularized zero-sum multiagent games~\cite{ao2023}. Our model instead isolates random participation with observable current and predicted profiles and fresh feedback. Single-call extrapolation methods~\cite{hsieh2019} and stateful block methods offer alternative query-efficient protocols. The work separation below concerns common scalar rates in the specified two-pass update.
+
+\section{Model and Participation Cost}
+There are $n$ agents, each controlling one real action $z_i$. Let $K\in\R^{n\times n}$ be skew-symmetric. Agent $i$ minimizes
+\begin{equation}
+ \ell_i(z)=z_i\sum_j K_{ij}z_j,\qquad F(z)=Kz.
+\end{equation}
+The total loss is zero because $z^\top Kz=0$. A best response minimizes a player's loss given the other actions. At a Nash equilibrium every player chooses a best response. Here this is equivalent to $Kz=0$, since a nonconstant linear loss on $\R$ has no finite minimizer. If $K$ is invertible, the unique equilibrium is the origin.
+
+At round $t$, a binary diagonal matrix $M_t$ records the agents available for both passes. With common predictor rate $a>0$ and corrector rate $b>0$,
+\begin{align}
+ \widehat z_t&=z_t-aM_tKz_t,\\
+ z_{t+1}&=z_t-bM_tK\widehat z_t=A_{M_t}z_t,\\
+ A_M&=I-bMK+abMKMK.\label{eq:update}
+\end{align}
+An unavailable agent holds its action in both passes; an active agent queries its own gradient twice. With all marginals $\E M_{ii}=p$, expected work is $2np$ gradient-block queries per round. Current and predicted joint states are observable. Work counts gradient calls, while communication, peak concurrency, and synchronization latency are separate system costs.
+
+Except in the temporal control of Section~\ref{sec:temporal}, masks are independent across rounds and independent of the current profile and past-dependent rate choices. Within a round, their coordinates may be correlated. We analyze unnormalized masked gradients. Replacing $M$ with $M/p$ gives unbiased estimates and simply replaces $(a,b)$ by $(a/p,b/p)$ in~\eqref{eq:update}.
+
+We call the process \emph{mean-square stable} at a unique equilibrium if $\E\norm{z_t}^2\to0$ for every initial profile. Squaring the error gives weight to rare runs with large deviations. At $p=1/2$ in Section~\ref{sec:paths}, expected squared error grows even though typical log-norm growth over 20,000 rounds is negative. For singular $K$, convergence to equilibrium is measured by distance to $\ker K$. Full-norm instability statements below assume invertibility.
+
+\section{The Scalar Opponent-Coverage Frontier}\label{sec:scalar}
+For $\min_x\max_y xy$, set $K=J$ with
+\begin{equation}
+ J=\begin{pmatrix}0&1\\-1&0\end{pmatrix}.
+\end{equation}
+Let $M=\diag(u,v)$, $\E u=\E v=p$, and $\E uv=q$. Feasibility requires $\max\{0,2p-1\}\leq q\leq p$. The four mask probabilities in the order $00,10,01,11$ are $(1-2p+q,p-q,p-q,q)$.
+
+\begin{proposition}[Exact scalar energy]\label{prop:scalar}
+For constant positive rates in~\eqref{eq:update},
+\begin{align}
+ \E[A_M^\top A_M]&=r(a,b;p,q)I,\\
+ r&=1+pb^2-2qab+qa^2b^2\label{eq:r}\\
+  &=1-q+q(ab-1)^2+pb^2.\label{eq:rbound}
+\end{align}
+Consequently $\E\norm{z_t}^2=r^t\norm{z_0}^2$. Equal rates $a=b=\eta>0$ are stable exactly when
+\begin{equation}
+ q>p/2,\qquad \eta^2<2-p/q.\label{eq:scalarfrontier}
+\end{equation}
+For predictable positive rates $(a_t,b_t)$ and independent future masks, $\E\norm{z_t}^2\geq(1-q)^t\norm{z_0}^2$.
+\end{proposition}
+\begin{proof}
+The sampled map is
+\begin{equation}
+ A_M=\begin{pmatrix}1-abuv&-bu\\bv&1-abuv\end{pmatrix}.
+\end{equation}
+Its Gram off-diagonal is $b(1-abuv)(v-u)$, whose expectation is zero because the singleton events have equal probability. Both expected diagonal entries equal~\eqref{eq:r}. Conditioning on the past and iterating gives the recurrence, while~\eqref{eq:rbound} gives the predictable-rate bound. For equal rates, $r-1=\eta^2(p-2q+q\eta^2)$, proving~\eqref{eq:scalarfrontier}. Expected energy is constant at the nonzero boundary.
+\end{proof}
+
+Independent reused clocks have $q=p^2$, so no positive equal step is mean-square stable at $p\leq1/2$. Common clocks have $q=p$ and admit every $0<\eta<1$, despite the same expected query cost. The expected vector obeys a different recurrence:
+\begin{align}
+ \E A_M&=(1-qab)I-bpJ,\\
+ \spr(\E A_M)^2&=(1-qab)^2+p^2b^2.\label{eq:mean}
+\end{align}
+Thus a contracting mean does not certify a contracting second moment.
+
+\subsection{Coverage across two different stage masks}
+Let $P=\diag(u,v)$ be the predictor mask and $C=\diag(s,t)$ the corrector mask. Their four binary variables can have any joint law with all marginals $p$, provided the two opponent coverages agree:
+\begin{equation}
+ h=\E[sv]=\E[tu].
+\end{equation}
+Here $sv=1$ means that player one corrects after player two predicted. The sampled map is
+\begin{equation}
+ A_{P,C}=\begin{pmatrix}1-absv&-bs\\bt&1-abtu\end{pmatrix}.
+\end{equation}
+Its expected Gram matrix is $r(a,b;p,h)I$. Indeed, its off-diagonal is $b(t-s)+ab^2(sv-tu)$ and both expected diagonal entries are $1+pb^2-2hab+ha^2b^2$. Proposition~\ref{prop:scalar} therefore holds with $h$ in place of $q$.
+
+Figure~\ref{fig:boundary} shows how coverage changes stability at a fixed marginal cost. Reuse gives $h=q$. Independently resampling the corrector gives $h=p^2$, even when each stage internally activates both players together. Coupling the corrector as $C=\diag(v,u)$ gives $h=p$. At $p=1/2$, selecting one predictor player and correcting the other recovers known cyclic player sampling~\cite{jelassi2020}. All of these schedules use $4p$ expected block queries per round. The relevant participation quantity is therefore the pairing of opponent prediction and correction across stages.
+
+\subsection{Unequal rates and a restricted work separation}
+For fixed $a$ and $q>0$, minimizing~\eqref{eq:r} over $b$ gives
+\begin{equation}
+ b_*(a)=\frac{qa}{p+qa^2},\qquad
+ r_*(a)=1-\frac{q^2a^2}{p+qa^2}.\label{eq:bestb}
+\end{equation}
+The factor decreases with $a$, approaching its infimum $1-q$ as $a\to\infty$. No finite positive rate pair attains that infimum. With a predictor cap $a\leq A$, the optimum is $a=A$, $b=b_*(A)$. The finite balanced choice $a=\sqrt{p/q}$, $b=\frac12\sqrt{q/p}$ gives $r=1-q/2$, providing a stable pair without requiring a diverging predictor rate.
+
+We count gradient queries for the two-pass update~\eqref{eq:update} with a reused mask and common scalar rates. By~\eqref{eq:rbound}, independent clocks require order $p^{-2}$ rounds to reduce energy by a fixed factor as $p\to0$. Common clocks with $a=1,b=1/2$ have $r=1-p/2$ and need order $p^{-1}$ rounds. Multiplying both round counts by the identical $4p$ expected queries yields an order $1/p$ query-work ratio. Recoupling stage availability changes the coverage in this bound.
+
+The scalar analysis extends to whole-player bilinear blocks. For $x^\top By$, the mask $\diag(uI,vI)$ commutes with orthogonal changes of basis within each player. A singular value decomposition gives scalar modes with effective rates $a\sigma,b\sigma$ for each nonzero singular value $\sigma$. Equal-rate stability requires $q>p/2$ and $\eta^2\sigma_{\max}(B)^2<2-p/q$; null modes remain fixed. Coordinate masks can instead mix these modes, creating the coupling analyzed next.
+
+\begin{figure*}[t]
+ \centering\includegraphics[width=\textwidth]{figures/coupling_boundary.pdf}
+ \caption{(a) Mean-operator radius and (b) expected squared-error multiplier at $\eta=0.4$. Curves span the feasible range $\max(0,2p-1)/p\le h/p\le 1$. The lower endpoint is $0$ for $p=0.25,0.5$ and $2/3$ for $p=0.75$. Dots mark independent clocks. (c) At $p=0.25$, $q=0.15$, $\gamma=1.5$, every isolated edge contracts over the displayed positive steps while the network is unstable.}
+ \label{fig:boundary}
+ \Description{Three exact diagnostic panels compare scalar mean and squared-error factors versus opponent coverage, followed by isolated-edge and network covariance radii in a four-player game. The network radius exceeds one while both isolated edges contract.}
+\end{figure*}
+
+\section{Stable Edges Need Not Form a Stable Network}\label{sec:network}
+Consider four agents and the interaction matrix
+\begin{equation}
+ K=K_0+\gamma K_1,\quad K_0=I_2\otimes J,\quad K_1=J\otimes I_2.
+ \label{eq:networkK}
+\end{equation}
+We choose these weights so that the two skew rotations commute. This gives a common basis in which we can compute the stability thresholds exactly. Edges $(1,2)$ and $(3,4)$ have magnitude one, while edges $(1,3)$ and $(2,4)$ have magnitude $\gamma$. Each agent uses a single action across its incident edges, coupling the two sets of pairwise interactions in~\eqref{eq:networkK}.
+
+Agents one and two share availability $U$, and agents three and four share $V$. Set $M=\diag(U,U,V,V)$, with $\E U=\E V=p$ and $\E UV=q$. The thresholds in this section use independent rounds, the same mask in both passes, and constant rates $(a,b)$ shared by all four players. We assume $\gamma>1$, so the unique equilibrium is zero. Define
+\begin{align}
+ w_1&=z_1+\mathrm{i}z_2,\quad w_2=z_3+\mathrm{i}z_4,\\
+ \xi_+&=(w_1-\mathrm{i}w_2)/\sqrt2,\quad
+ \xi_-=(w_1+\mathrm{i}w_2)/\sqrt2,\\
+ e_j&=|\xi_j|^2,\quad \nu_+=\gamma-1,\quad \nu_-=-(\gamma+1).
+\end{align}
+These orthonormal modes satisfy $e_++e_-=\norm{z}^2$, and $K$ acts as multiplication by $\mathrm{i}\nu_j$ in mode $j$.
+
+\begin{lemma}[Exact positive energy lift]\label{lem:lift}
+For every current profile, the conditional modal energies satisfy
+\begin{equation}
+ \E[e_{t+1}\mid z_t]=B e_t,\qquad e_t=(e_{+,t},e_{-,t})^\top,
+ \label{eq:lift}
+\end{equation}
+where $B$ is nonnegative and, for $k\ne j$,
+\begin{align}
+ B_{jj}={}&1+2ab\{(p-q)\nu_j-q\nu_j^2\}
+             +\tfrac12 b^2(p+q)\nu_j^2\nonumber\\
+         &+a^2b^2\{\tfrac12(p-q)\nu_j^2+q\nu_j^4\},\label{eq:Bdiag}\\
+ B_{jk}={}&\tfrac12(p-q)\nu_k^2 b^2(1+a^2).\label{eq:Boff}
+\end{align}
+For fixed rates and independent round masks, $\E e_t=B^t e_0$. Mean-square stability for every profile is equivalent to $\spr(B)<1$.
+\end{lemma}
+\begin{proof}
+In the modal basis the mask has diagonal $m=(U+V)/2$ and off-diagonal $d=(U-V)/2$. The idle and full masks give diagonal sampled maps. Under a singleton mask, $m=1/2$ and $d=\pm1/2$. The diagonal sampled-map entry for mode $j$ is
+\begin{equation}
+ 1+ab\nu_j/2-\mathrm{i}b\nu_j/2,
+\end{equation}
+and the off-diagonal entry in row $j$, column $k$ is
+\begin{equation}
+ -\mathrm{i}bd\nu_k+2abmd\nu_k.
+\end{equation}
+The two singleton masks have equal probability $p-q$. Their diagonal entries agree and their off-diagonal entries have opposite signs, so the cross-mode terms cancel in each conditional squared modulus for every $\xi_+,\xi_-$. Summing their squared entries, the full-mask entries $1-ab\nu_j^2-\mathrm{i}b\nu_j$, and the idle entries gives~\eqref{eq:Bdiag}--\eqref{eq:Boff}. Each coefficient is an expected squared modulus and is therefore nonnegative.
+
+Round independence gives the iterated recurrence. A radius below one implies $B^t\to0$, so total expected energy vanishes. Conversely, each nonnegative energy vector is realized by a profile. When the radius is at least one, use a nonnegative Perron eigenvector as the initial energy. That energy does not vanish, proving the criterion.
+\end{proof}
+
+Closing the modal-energy recurrence turns a one-round calculation into an asymptotic stability test. The nonnegative operator tracks energy transfer over every subsequent round, rather than identifying expansion in a Euclidean direction that a later update could reverse.
+
+\subsection{A sharp threshold for arbitrary common rate pairs}
+\begin{theorem}[Unequal-rate feasibility]\label{thm:unequal}
+For~\eqref{eq:networkK}, $\gamma>1$, feasible $(p,q)$ with $p>0$, and independent reused round masks, there exist positive common constants $a,b$ yielding mean-square stability for every profile if and only if
+\begin{equation}
+ \frac{q}{p}>\frac1\gamma.\label{eq:unequalthreshold}
+\end{equation}
+At or below the threshold, every positive constant pair yields geometrically increasing expected energy for every nonzero initial profile.
+\end{theorem}
+\begin{proof}
+The term linear in $ab$ in $B_{++}$ is
+\begin{equation}
+ 2ab(\gamma-1)(p-\gamma q).
+\end{equation}
+When $q/p\leq1/\gamma$, it is nonnegative. The $b^2$ term in~\eqref{eq:Bdiag} is strictly positive, so $B_{++}>1$. In this regime $q<p$, and both off-diagonals are positive. A positive initial plus-mode energy grows in expectation at least as $B_{++}^t e_{+,0}$. If it is zero, the nonzero minus mode transfers energy into the plus mode after one round. The same growth bound then applies.
+
+For sufficiency, fix any finite $a>0$ and write
+\begin{equation}
+ B=I+bD+b^2T,
+\end{equation}
+where $D$ is diagonal and $T$ nonnegative. The diagonal entries are
+\begin{align}
+ D_{++}&=2a(\gamma-1)(p-\gamma q),\\
+ D_{--}&=-2a(\gamma+1)(p+\gamma q).
+\end{align}
+Above~\eqref{eq:unequalthreshold} both are strictly negative. Let $s_j=\sum_k T_{jk}>0$. Choosing
+\begin{equation}
+ 0<b<\min_j\frac{-D_{jj}}{s_j}
+ \label{eq:constructb}
+\end{equation}
+makes every row sum of the nonnegative $B$ less than one. Its spectral radius is then less than one. This argument includes $q=p$.
+\end{proof}
+
+Theorem~\ref{thm:unequal} characterizes constant rates shared by all four players and availability fixed within each round. Individual player rates, preconditioning, stored gradients, or state-dependent participation change the sampled map and its energy transfer.
+
+\begin{corollary}[An open composition gap]\label{cor:gap}
+Choose $r\in(1/2,1)$ and $1<\gamma<1/r$. Let $0<p\leq1/(2-r)$ and $q=rp$. Every isolated edge contracts under a common equal step satisfying
+\begin{equation}
+ 0<\eta<\min\{1,\sqrt{2-1/r}/\gamma\},
+\end{equation}
+yet no positive common constant rate pair stabilizes the shared-action network.
+\end{corollary}
+\begin{proof}
+The bound on $p$ makes the four mask probabilities feasible. Within-group edges have joint activation $p$, so their scalar stability range is $\eta<1$. Across-group edges have coverage $q$, magnitude $\gamma$, and scalar range $\eta^2\gamma^2<2-1/r$. Both ranges are nonempty since $r>1/2$. The network has $q/p=r<1/\gamma$, so Theorem~\ref{thm:unequal} gives instability for every positive common pair.
+\end{proof}
+
+Every cross-group edge in this region meets the scalar threshold. Each prediction nevertheless aggregates several edge responses through a shared action, and the resulting modal transfer prevents network stability.
+
+\subsection{The equal-rate boundary}
+\begin{theorem}[Equal-rate feasibility]\label{thm:equal}
+Under Theorem~\ref{thm:unequal}'s assumptions, a stable $a=b=\eta>0$ exists exactly when
+\begin{align}
+ \frac qp&>r_c(\gamma),\nonumber\\
+ r_c(\gamma)&=\frac{\gamma^2-1+\sqrt{(\gamma^2-1)^2+16\gamma^2}}{4\gamma^2}.
+ \label{eq:rc}
+\end{align}
+Here $1/2<r_c(\gamma)<1$. At or below this threshold, every $\eta>0$ gives mean-square divergence for every nonzero profile.
+\end{theorem}
+\begin{proof}
+Substituting $a=b=\eta$ into the lift gives $B=I+\eta^2L+\eta^4Q$, with $Q\geq0$ and strictly positive diagonal. Direct expansion yields
+\begin{align}
+ \operatorname{tr}L&=p(\gamma^2-3)-q(3\gamma^2-1),\label{eq:trace}\\
+ \det L&=(1-\gamma^2)\{2p^2+(\gamma^2-1)pq-2\gamma^2q^2\}.
+ \label{eq:det}
+\end{align}
+After dividing the braces by $p^2$, the polynomial is $f(r)=2+(\gamma^2-1)r-2\gamma^2r^2$. Its unique positive root is~\eqref{eq:rc}. Since $f(1/2)=3/2$ and $f(1)=1-\gamma^2<0$, that root lies in $(1/2,1)$. Thus $\det L>0$ precisely when $q/p>r_c$. In this regime, $\operatorname{tr}L< -p(\gamma^2+5)/2<0$.
+
+For $q<p$, $L$ is an irreducible Metzler matrix: its off-diagonals are positive. Its largest real eigenvalue $\lambda$ has a positive eigenvector $v$, by applying Perron--Frobenius to $L+cI$ for sufficiently large $c$. Above the threshold, the negative trace and positive determinant imply $\lambda<0$. Choose $\eta$ so that
+\begin{equation}
+ \eta^2\max_j (Qv)_j/v_j<-\lambda.
+\end{equation}
+Then $Bv<v$, which implies $\spr(B)<1$ for nonnegative $B$.
+
+At or below the threshold, $\det L\leq0$, so $\lambda\geq0$. This regime automatically has $q<p$. For its positive eigenvector, $Bv=(1+\eta^2\lambda)v+\eta^4Qv>v$ at every $\eta>0$. Hence $\spr(B)>1$. The positive left Perron eigenvector pairs positively with every nonzero nonnegative initial energy, proving geometric growth for every nonzero profile. At the remaining endpoint $q=p$, the modes decouple and have factors $1-p\eta^2\nu_j^2+p\eta^4\nu_j^4$; any $0<\eta<1/(\gamma+1)$ is stable.
+\end{proof}
+
+At $\gamma=2$, the equal-rate threshold is $(3+\sqrt{73})/16\approx0.7215002$, above the isolated-edge threshold $1/2$. Unequal rates lower the network threshold to $1/2$ in this case. At $\gamma=3/2$, the unequal-rate threshold is still $2/3$, yielding a stronger obstruction. These two choices give complementary witnesses below. The excluded value $\gamma=1$ has a zero modal frequency and an equilibrium nullspace, so its convergence target is the equilibrium set.
+
+\subsection{Two witnesses with different conclusions}\label{sec:witnesses}
+Fix $p=1/4$ and $q=3/20$, so $q/p=3/5$. For $\gamma=3/2$, every isolated edge contracts at each common equal step $0<\eta<2/(3\sqrt3)$. Since $3/5<2/3$, however, no positive common constant pair $(a,b)$ stabilizes the network. At $a=b=0.2$, the isolated-edge multipliers are $0.9904$ and $0.996715$. Even at $(a,b)=(1,0.05)$, the network radius is $1.001430648438$.
+
+For $\gamma=2$, every isolated edge contracts for $0<\eta<1/\sqrt{12}$, while the network fails at every positive equal step. At $\eta=1/5$ the exact lift is
+\begin{align}
+ B&=\frac1{6250}\begin{pmatrix}6277&117\\13&6001\end{pmatrix},\nonumber\\
+ \spr(B)&=\frac{6139+3\sqrt{2285}}{6250}>1.
+ \label{eq:rational}
+\end{align}
+The isolated factors are $0.9904$ and $0.99584$. The network energy radius is approximately $1.005185$, while the expected-vector radius is $0.999252<1$. Unequal rates $(1,0.05)$ stabilize this witness, lowering the energy radius to $0.996004$.
+
+The first witness exhibits the obstruction for every positive common rate pair. The second separates mean from mean-square stability. To see why these conclusions differ, the expected-map eigenvalues in modal coordinates are
+\begin{equation}
+ 1+ab\{(p-q)\nu_j-q\nu_j^2\}-\mathrm{i}bp\nu_j.
+\end{equation}
+For $\gamma=3/2$, the plus-mode real correction is $+ab/80$, so the expected vector is already unstable. Fully common availability contracts either network at small equal steps, with the same marginal $p$.
+
+\section{Independent Participation in General Skew Games}\label{sec:general}
+Independent coordinate participation admits a general energy identity even when the masks mix the singular modes of $K$.
+
+\begin{theorem}[Independent-coordinate identity]\label{thm:skew}
+Let $M_{ii}$ be independent Bernoulli$(p)$ variables, let $a=b=\eta$, and set $D=\diag(\diag(-K^2))$. For every current profile,
+\begin{align}
+ \E[\norm{z_{t+1}}^2\mid z_t]={}&\norm{z_t}^2
+ +\eta^2p(1-2p)\norm{Kz_t}^2\nonumber\\
+ &+\eta^4\{p^3\norm{K^2z_t}^2
+ +p^2(1-p)\norm{D^{1/2}Kz_t}^2\}.\label{eq:skew}
+\end{align}
+If $K$ is invertible, $0<p\leq1/2$, and $\eta>0$ is constant, expected energy grows geometrically for every nonzero initial profile.
+\end{theorem}
+\begin{proof}
+Expand $A_M^\top A_M$ in~\eqref{eq:update}. The linear expectation vanishes since $\E M=pI$ and $K$ is skew. The cubic terms cancel for each mask because $M^2=M$. Since $K$ has zero diagonal, $\E[MKM]=p^2K$, and the quadratic expectation is $(2p^2-p)K^2$.
+
+For the quartic term write $w=Kz$. Independence and $K_{ii}=0$ give
+\begin{align}
+ \E\norm{MKMw}^2
+ &=\sum_i p\,\E\left(\sum_{j\ne i}K_{ij}M_{jj}w_j\right)^2\nonumber\\
+ &=p^3\norm{Kw}^2+p^2(1-p)\sum_j\left(\sum_iK_{ij}^2\right)w_j^2.
+\end{align}
+The column squared norms form $D$, proving~\eqref{eq:skew}. If $K$ is invertible, a valid conditional growth factor is
+\begin{equation}
+ 1+\eta^2p(1-2p)\sigma_{\min}(K)^2
+   +\eta^4p^3\sigma_{\min}(K)^4>1.
+\end{equation}
+Conditioning and iteration prove geometric growth, including $p=1/2$ where the quartic term supplies strictness.
+\end{proof}
+
+For singular $K$,~\eqref{eq:skew} establishes total-energy noncontraction in the theorem's participation range, while convergence to equilibrium is measured by distance to $\ker K$. A null component can retain energy as active components converge. Common participation $M=B_tI$, $B_t\sim\operatorname{Bernoulli}(p)$, gives each active frequency $\sigma$ the multiplier $1-p\eta^2\sigma^2+p\eta^4\sigma^4$. Hence $\eta\norm{K}_2<1$ contracts distance to the equilibrium set at the same marginal query cost.
+
+For an arbitrary same-pass joint law, define $H=\E[MKM]$. The equal-rate Gram expectation is
+\begin{align}
+ \E[A_M^\top A_M]&=I+\eta^2S+\eta^4G,\\
+ S&=HK+KH-pK^2,\qquad G\succeq0.
+\end{align}
+Here $H_{ij}=\E[M_{ii}M_{jj}]K_{ij}$. Some positive step has a strict one-step Euclidean contraction certificate exactly when $S\prec0$: necessity follows from $G\succeq0$, and sufficiency from a small step. This diagnostic tests contraction in one fixed metric. A positive eigenvalue of $S$ alone is insufficient for asymptotic instability, which needs an argument such as the closed modal-energy recurrence in Section~\ref{sec:network}.
+
+\section{Computational Validation and Scope Controls}\label{sec:experiments}
+We use finite-support moment operators to check the identities and measure the composition gap, then compare trajectories and projected games to interpret the energy results. All computations ran on CPUs. The five larger runs used at most eight workers, with Python~3.12.3 and NumPy~2.2.6. For the two focused follow-ups, the environment was Python~3.13.5, NumPy~2.1.3, and SymPy~1.13.3. The supplement includes code, data, and proof details.
+
+\subsection{Scalar and stage-law checks}
+The scalar sweep enumerated 2,601 feasible configurations and 360 stage-reuse controls. Exhaustive Gram expectations matched~\eqref{eq:r} with maximum absolute discrepancy $4.4409\times10^{-16}$. To test coverage across stages, we sampled 10,000 symmetric joint laws on the 16 four-bit states using seed 50061. Predictor rates ranged from $0.01$ to $100$, and corrector rates from $0.001$ to $10$. The general stage-coverage identity had maximum relative error $9.8938\times10^{-16}$. Its larger absolute error of $1.1642\times10^{-10}$ occurred at large rate products.
+
+At $p=0.25$, $a=b=0.4$, $T=500$, and $z_0=(1,0.3)$, independent reused masks give normalized expected energy of about $43{,}696$, although the energy of the expected vector is $0.006911$. Common masks give expected energy $3.7884\times10^{-8}$ and mean-vector energy $4.1185\times10^{-16}$. Both protocols use one expected query per round. Figure~\ref{fig:trajectories} compares these exact expectations with finite-sample summaries.
+
+The initial 120,000-path run used seed 2047. Under independent masks, the sample mean was $35{,}781.08$ and the median $17.0663$. To examine variability in the tail, we used eight seeds, 12200--12207, and 200,000 paths per protocol and seed, totaling 6.4 million paths across four protocols. For independent clocks and equal rates, the means ranged from about 25,888 to 78,002. The heavy upper tail produces this wide variation, and standard-error estimates alone cannot establish adequate tail coverage. The exact recurrence supplies the expected energy against which these summaries are compared.
+
+Changing the rates isolates the equal-rate obstruction. At the same $p$, independent reused masks with $(a,b)=(2,0.25)$ have $r=0.96875$ and expected normalized energy $1.2760208\times10^{-7}$ at $T=500$. Common masks with $(1,0.5)$ have $r=0.875$ and energy $1.0093145\times10^{-29}$. Rate asymmetry stabilizes the scalar independent-mask process, while the two protocols still have different contraction factors.
+
+\begin{figure}[t]
+ \centering\includegraphics[width=\columnwidth]{figures/energy_trajectories.png}
+ \caption{Scalar normalized squared error at $p=0.25$ and $a=b=0.4$. Exact expectations are compared with the sample mean and median from 120,000 paths per protocol (seed 2047). The independent-mask distribution has a heavy upper tail, so its median and sample mean can be far below the exact expected energy.}
+ \label{fig:trajectories}
+ \Description{Logarithmic scalar energy curves show exact expected energy and Monte Carlo means and medians for independent and common availability. Independent clocks grow while common clocks contract; the independent median stays far below its expectation.}
+\end{figure}
+
+\subsection{Generated skew interaction matrices}
+We generated 4,800 matrix draws at $n=2,4,6,8$ across dense, ring, star, bipartite, disjoint-pair, and sparse graph families, using seed $88000+i$ for draw $i$. Every nonzero matrix was normalized to spectral norm one. The 1,200 two-dimensional draws serve as scalar controls because normalization leaves essentially the same interaction. Higher dimensions contribute 3,600 draws with varied weights, ranks, and topology.
+
+Each draw was evaluated at $\eta=0.4$, $p\in\{0.25,0.5,0.75\}$, and independent/common masks, totaling 28,800 covariance spectra. At $n=8$, all 256 masks were enumerated. For singular matrices, we measured covariance stability in distance to $\ker K$ by compressing to $\operatorname{image}(K)$. This active component evolves autonomously because $A_M$ is identity on $\ker K$. Stability means radius below $1-10^{-10}$.
+
+\begin{table}[t]
+ \centering
+ \caption{Stable active-subspace covariance operators among 4,800 matrix draws, at $\eta=0.4$. The 667 stable independent-mask cases at $p=0.5$ were all rank-deficient.}
+ \label{tab:skew}
+ \begin{tabular}{ccc}
+ \toprule
+ Participation $p$&Independent masks&Common mask\\
+ \midrule
+ 0.25&0&4,800\\
+ 0.50&667&4,800\\
+ 0.75&4,800&4,800\\
+ \bottomrule
+ \end{tabular}
+\end{table}
+
+Table~\ref{tab:skew} separates the full-rank instability of Theorem~\ref{thm:skew} from convergence to a singular equilibrium set. The 667 stable cases at $p=0.5$ comprised 542 star and 125 sparse draws; no full-rank case was stable. At $p=0.75$ every sampled independent operator was stable. The exhaustive identity check had maximum absolute error $1.7542\times10^{-14}$. Common-mask radii approach one in ill-conditioned cases, making their convergence rate depend on the active frequencies.
+
+\subsection{Network lift and threshold checks}
+The four-player sweep used 12,804 grid configurations, 10,000 random configurations from seed 61224, and 12 rational-witness configurations, totaling 22,816. Grid values covered $p=0.05$ through $0.9$, feasible $q$, eleven $\gamma$ values from $0.25$ to $5$, and six equal steps from $0.001$ to $0.4$. Random configurations additionally covered $\gamma\in[0.01,10]$ and $\eta\in[0.001,1]$. The 22,816 configurations vary sampling and rates within the same parametric game family.
+
+The sweep found 2,256 configurations with all isolated edges contracting and the network unstable. Conditional modal energies matched Lemma~\ref{lem:lift} to maximum relative error $8.8818\times10^{-15}$, and the two-energy radius matched the complete $16\times16$ covariance operator to $4.6559\times10^{-15}$. Singular $\gamma=1$ rows were retained as controls with a nontrivial equilibrium set.
+
+Exact symbolic calculations verified~\eqref{eq:trace}--\eqref{eq:det}. A focused numerical test checked 458 feasible configurations near $r_c$, including $\gamma=1.001$ through $100$ and ratio offsets as small as $10^{-6}$. Steps from the positive-eigenvector certificate stabilized 179 above-threshold rows. Near neutrality, we tested the sign of the shifted Metzler generator to avoid subtracting a multiplier that rounds to one. A separate unequal-rate test used 3,000 random configurations from seed 74108 and 96 witness configurations. Its maximum relative discrepancy between full covariance and modal radii was $4.6204\times10^{-15}$.
+
+For the $\gamma=1.5$ witness in Section~\ref{sec:witnesses}, set $a=0.5$ and $b=0.1$. Enumerating the masks gives a second-moment radius of $1.001811$ under reuse. An independent draw from the same law for the corrector lowers it to $0.998985$. Reusing the mask and changing only player 2's corrector rate to $0.005$ gives $0.999739$. Both changes preserve the expected query count.
+
+We also tested paths, cycles, chorded cycles, and cliques on six and eight players (500 draws per size and topology). We randomly split players into two equal groups and used $p=0.25$, $q=0.15$, and $a=b=0.2$ with mask reuse. Chorded cycles include each missing edge independently with probability $1/3$. We sampled independent fair signs and uniform magnitudes in $[0.5,1.5]$, then normalized each matrix to spectral norm one. Every isolated edge contracted. At this fixed step the network covariance radius exceeded $1+10^{-10}$ in 888 of 4,000 draws (22.2\%), including 198 paths.
+
+\subsection{Typical paths and constrained games}\label{sec:paths}
+We estimated log-norm growth from normalized matrix products over $20{,}000$ rounds. The 48,000 paths cover three participation rates and two clock laws, with 1,000 paths per seed (41200--41207) in each setting. For independent masks at $p=0.25$, mean log-norm growth per round was $+0.00287735$. It was $-0.00821791$ at $p=0.5$ and $-0.03323663$ at $p=0.75$. At $p=0.5$, the negative finite-horizon estimate coexists with exact second-moment growth, illustrating the distinction in~\cite{yoon2026}.
+
+We also ran matching pennies and rock-paper-scissors. Both passes used Euclidean projection onto each player's simplex. Payoff matrices had spectral norm one. Each player started from an independent Dirichlet draw with parameter two. The main suite used $p=0.25,0.5,0.75$, $T=3{,}000$, 2,000 paths per seed, and eight seeds 23200--23207, yielding 480,000 projected paths. A further 128,000 paths tested opposite-player stage coupling and known cyclic singleton sampling. The Nash gap sums each player's maximum gain from a unilateral deviation. In a two-player game with row loss $x^\top Ay$, it is
+\[
+ \max_j (x^\top A)_j-\min_i(Ay)_i.
+\]
+
+\begin{table}[t]
+ \centering
+ \caption{Final projected-game gaps at $p=0.25$, averaged across eight seed-level means. Equal rates are $0.4$; unequal rates are $(2,0.25)$. Values near $10^{-16}$ indicate floating-point saturation.}
+ \label{tab:projected}
+ \begin{tabular}{lccc}
+ \toprule
+ Protocol&MP&RPS&Calls\\
+ \midrule
+ Independent reused&0.34336&0.27507&1\\
+ Common reused&$1.39\cdot10^{-16}$&$1.19\cdot10^{-16}$&1\\
+ Unequal iid&$5.78\cdot10^{-17}$&$4.50\cdot10^{-17}$&1\\
+ Stage resampling&0.28862&0.23244&1\\
+ Opponent-swapped&$1.53\cdot10^{-16}$&$7.93\cdot10^{-17}$&1\\
+ Full predictor&$1.53\cdot10^{-16}$&$7.91\cdot10^{-17}$&2.5\\
+ \bottomrule
+ \end{tabular}
+\end{table}
+
+Coordination and rate asymmetry drive the projected gaps in Table~\ref{tab:projected} to numerical saturation. Full prediction achieves a similar gap with a larger query budget. At $p=0.5$, independent equal-rate final gaps were $7.61565\times10^{-7}$ and $9.06731\times10^{-7}$ for matching pennies and RPS. These projected learners approach equilibrium even though the corresponding unbounded scalar model has growing second moments. Projection changes the update and bounds its errors, so the two models have different energy behavior.
+
+\begin{figure*}[t]
+ \centering\includegraphics[width=\textwidth]{figures/scope_audit.png}
+ \caption{Scope controls. Left: finite-horizon log-norm growth under independent/common scalar masks, with min--max ranges across eight seed-level means, compared with exact root-mean-square growth. Right: projected RPS gaps at $p=0.25$, averaged over eight seeds. A display floor of $10^{-14}$ represents numerical saturation, not an exact zero. Typical-path and projected-game behavior are separate metrics from unconstrained mean-square stability.}
+ \label{fig:scope}
+ \Description{The left panel compares finite-horizon log-norm growth and exact root-mean-square growth at three participation probabilities. The right panel shows projected rock-paper-scissors Nash gaps under six sampling protocols.}
+\end{figure*}
+
+For the $\gamma=1.5$ cycle in Section~\ref{sec:witnesses}, we added $K_{14}=1$, $K_{41}=-1$ and multiplied each gradient query independently by $0.9$ or $1.1$ with equal probability. At $\eta=0.2$, the largest isolated-edge second-moment radius was $0.998345$ and the network radius was $1.002743$. After 3,000 rounds, 2,043 of 2,048 unprojected runs had grown in norm. With both passes projected onto $[-1,1]$ per player, the median Nash gap rose from $0.354$ to $1.118$ under grouped participation and fell to $0.00242$ under a common clock. Both used the same expected work and paired starts uniform on $[-0.1,0.1]^4$ (seeds 309400--309407).
+
+\subsection{Temporal persistence changes the criterion}\label{sec:temporal}
+To isolate temporal dependence, retain the stationary scalar mask law $\pi=(1-2p+q,p-q,p-q,q)$ and use transition $P=\varrho I+(1-\varrho)\mathbf1\pi^\top$. The standard Markov jump operator on conditional covariances has blocks $P_{ij}(A_j\otimes A_j)$. For the interior law $p=0.25$, $q=0.2$, $\eta=0.4$, its second-moment radius rises from $0.98112$ at $\varrho=0$ to $1.0002935335$ at $\varrho=0.5$. All four states remain reachable. This numerical control crosses the stability boundary while preserving stationary marginals and co-activation: temporal persistence adds information that the independent-round coverage criterion does not contain.
+
+\section{Implications and Limitations}
+Opponent coverage measures whether correction receives the feedback generated by an opponent's prediction. Common participation increases this coverage in the scalar model without increasing expected gradient calls. In a network, each prediction aggregates several interactions through one action. The four-player thresholds show how this aggregation can produce expanding modal energy even when every pair has enough coverage to contract. Stability diagnostics should therefore account for participation jointly with the interaction operator.
+
+A public schedule can implement a common clock when participation is controllable. The work comparison counts gradient queries under the two-pass protocol. Synchronization can still affect latency and peak load.
+
+The exact identities use linear skew interactions, fresh exact gradients, and state-independent masks. Damping, stochastic payoff noise, nonlinear interactions, and active projection alter the energy recurrence. Projection bounds the state, while equilibrium nullspaces change the convergence target, as at $\gamma=1$ in the four-player family. Extending the coverage analysis to nonlinear games would require local guarantees on explicit neighborhoods.
+
+Rare trajectories also affect how stability is measured. The scalar runs show wide variation in sample means even when the expectation is available exactly. Combining coverage-based analysis with trajectory or tail guarantees would connect expected energy more closely to the behavior of individual learners.
+
+\section{Conclusion}
+Opponent coverage governs exact scalar stability at a fixed marginal gradient budget. Shared actions couple these local interactions, and their stable edges can form a mean-square unstable network. The four-player energy recurrence gives sharp thresholds for equal and unequal common rates, including an open region where every isolated edge contracts but no positive common rate pair stabilizes the network. Joint participation and game structure must therefore be analyzed together.
+
+\balance
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+\end{document}

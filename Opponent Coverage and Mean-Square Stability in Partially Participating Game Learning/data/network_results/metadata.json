@@ -1,0 +1,16 @@
+{
+  "started_utc": "2026-10-02T02:25:15.655809+00:00",
+  "ended_utc": "2026-10-02T02:25:16.861541+00:00",
+  "runtime_seconds": 1.2057387828826904,
+  "workers": 8,
+  "grid_configurations": 12804,
+  "random_configurations": 10000,
+  "witness_configurations": 12,
+  "unique_game_family": "K0+gamma K1; rows are sampling/rate configurations, not separate game classes",
+  "all_pair_stable_network_unstable": 2256,
+  "max_energy_relative_error": 8.881784197001252e-15,
+  "max_spectral_relative_error": 4.655866994678103e-15,
+  "numpy": "2.2.6",
+  "python": "3.12.3",
+  "original_experiment_code_sha256": "e7e5def41d193e9b909263aa1803bffbf2941bc0fc1017e8e1f04105412eb74a"
+}
